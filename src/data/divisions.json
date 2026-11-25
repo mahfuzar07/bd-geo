@@ -1,0 +1,90 @@
+[
+  {
+    "id": "chattogram",
+    "legacyId": 1,
+    "code": "BD20",
+    "name": "Chattogram",
+    "bnName": "চট্টগ্রাম",
+    "level": "division",
+    "latitude": 22.701308,
+    "longitude": 91.705861,
+    "url": "www.chittagongdiv.gov.bd"
+  },
+  {
+    "id": "rajshahi",
+    "legacyId": 2,
+    "code": "BD50",
+    "name": "Rajshahi",
+    "bnName": "রাজশাহী",
+    "level": "division",
+    "latitude": 24.589338,
+    "longitude": 89.046363,
+    "url": "www.rajshahidiv.gov.bd"
+  },
+  {
+    "id": "khulna",
+    "legacyId": 3,
+    "code": "BD40",
+    "name": "Khulna",
+    "bnName": "খুলনা",
+    "level": "division",
+    "latitude": 22.837718,
+    "longitude": 89.304779,
+    "url": "www.khulnadiv.gov.bd"
+  },
+  {
+    "id": "barishal",
+    "legacyId": 4,
+    "code": "BD10",
+    "name": "Barishal",
+    "bnName": "বরিশাল",
+    "level": "division",
+    "latitude": 22.392843,
+    "longitude": 90.406395,
+    "url": "www.barisaldiv.gov.bd"
+  },
+  {
+    "id": "sylhet",
+    "legacyId": 5,
+    "code": "BD60",
+    "name": "Sylhet",
+    "bnName": "সিলেট",
+    "level": "division",
+    "latitude": 24.715289,
+    "longitude": 91.664713,
+    "url": "www.sylhetdiv.gov.bd"
+  },
+  {
+    "id": "dhaka",
+    "legacyId": 6,
+    "code": "BD30",
+    "name": "Dhaka",
+    "bnName": "ঢাকা",
+    "level": "division",
+    "latitude": 23.839021,
+    "longitude": 90.242159,
+    "url": "www.dhakadiv.gov.bd"
+  },
+  {
+    "id": "rangpur",
+    "legacyId": 7,
+    "code": "BD55",
+    "name": "Rangpur",
+    "bnName": "রংপুর",
+    "level": "division",
+    "latitude": 25.780421,
+    "longitude": 89.054095,
+    "url": "www.rangpurdiv.gov.bd"
+  },
+  {
+    "id": "mymensingh",
+    "legacyId": 8,
+    "code": "BD45",
+    "name": "Mymensingh",
+    "bnName": "ময়মনসিংহ",
+    "level": "division",
+    "latitude": 24.84783,
+    "longitude": 90.381745,
+    "url": "www.mymensinghdiv.gov.bd"
+  }
+]

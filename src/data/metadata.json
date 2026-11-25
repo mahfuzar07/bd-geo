@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-25T19:44:16.912Z",
+  "counts": {
+    "divisions": 8,
+    "districts": 64,
+    "upazilas": 495,
+    "unions": 4540,
+    "villages": 0,
+    "mouzas": 0,
+    "boundaries": {
+      "division": 8,
+      "district": 64,
+      "upazila": 544
+    }
+  },
+  "sources": [
+    {
+      "name": "nuhil/bangladesh-geocode",
+      "url": "https://github.com/nuhil/bangladesh-geocode",
+      "license": "MIT",
+      "levels": [
+        "division",
+        "district",
+        "upazila",
+        "union"
+      ],
+      "notes": "BBS geocodes, English and Bangla names, centroids (lat/lon), official portal URLs."
+    },
+    {
+      "name": "geoBoundaries (BGD ADM1-ADM3)",
+      "url": "https://www.geoboundaries.org/",
+      "license": "CC0 1.0 (ADM1) / CC BY 3.0 IGO (ADM2, ADM3 - BBS / OCHA ROAP)",
+      "levels": [
+        "division",
+        "district",
+        "upazila"
+      ],
+      "notes": "Simplified administrative boundary polygons."
+    }
+  ],
+  "limitations": [
+    "Village (Gram) and Mouza datasets are not bundled due to lack of a complete, open-licensed national machine-readable dataset; the API and repository interfaces fully support registering/loading them.",
+    "Union-level boundary polygons are not bundled; reverse geocoding resolves down to Upazila/District/Division via polygon containment, and falls back to nearest centroid for Union where applicable.",
+    "Altitude/elevation is not provided by source datasets and is therefore omitted rather than fabricated."
+  ]
+}

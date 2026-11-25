@@ -40,3 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .npmrc
+
+# data pipeline cache
+scripts/data-pipeline/raw/
+

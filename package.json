@@ -1,50 +1,128 @@
 {
 	"name": "@mahfuzar/bd-geo",
-	"version": "1.0.0",
-	"description": "React hooks for Bangladesh divisions, districts and upazilas",
+	"version": "2.0.0",
+	"description": "Comprehensive, bilingual (English & Bangla) Bangladesh geographical data, administrative hierarchy, and geospatial toolkit",
 	"author": "Mahfuzar Rahman <mahfuzarcse@gmail.com>",
 	"license": "MIT",
 	"keywords": [
 		"bangladesh",
-		"react",
-		"hooks",
+		"bangladesh-geo",
+		"bd-geo",
+		"geodata",
+		"geospatial",
+		"geojson",
+		"reverse-geocoding",
 		"division",
 		"district",
 		"upazila",
-		"geodata",
-		"bd"
+		"union",
+		"bangla",
+		"react",
+		"hooks"
 	],
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/mahfuzar07/bd-geo.git"
 	},
 	"homepage": "https://github.com/mahfuzar07/bd-geo#readme",
-	"main": "./dist/index.cjs",
-	"module": "./dist/index.js",
+	"main": "./dist/index.js",
+	"module": "./dist/index.mjs",
 	"types": "./dist/index.d.ts",
+	"sideEffects": false,
 	"exports": {
 		".": {
-			"types": "./dist/index.d.ts",
-			"import": "./dist/index.js",
-			"require": "./dist/index.cjs"
+			"import": {
+				"types": "./dist/index.d.mts",
+				"default": "./dist/index.mjs"
+			},
+			"require": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			}
+		},
+		"./unions": {
+			"import": {
+				"types": "./dist/unions.d.mts",
+				"default": "./dist/unions.mjs"
+			},
+			"require": {
+				"types": "./dist/unions.d.ts",
+				"default": "./dist/unions.js"
+			}
+		},
+		"./boundaries": {
+			"import": {
+				"types": "./dist/boundaries.d.mts",
+				"default": "./dist/boundaries.mjs"
+			},
+			"require": {
+				"types": "./dist/boundaries.d.ts",
+				"default": "./dist/boundaries.js"
+			}
+		},
+		"./boundaries/upazilas": {
+			"import": {
+				"types": "./dist/boundaries-upazilas.d.mts",
+				"default": "./dist/boundaries-upazilas.mjs"
+			},
+			"require": {
+				"types": "./dist/boundaries-upazilas.d.ts",
+				"default": "./dist/boundaries-upazilas.js"
+			}
+		},
+		"./geospatial": {
+			"import": {
+				"types": "./dist/geospatial.d.mts",
+				"default": "./dist/geospatial.mjs"
+			},
+			"require": {
+				"types": "./dist/geospatial.d.ts",
+				"default": "./dist/geospatial.js"
+			}
+		},
+		"./react": {
+			"import": {
+				"types": "./dist/react.d.mts",
+				"default": "./dist/react.mjs"
+			},
+			"require": {
+				"types": "./dist/react.d.ts",
+				"default": "./dist/react.js"
+			}
 		}
 	},
 	"files": [
-		"dist"
+		"dist",
+		"README.md",
+		"README.bn.md",
+		"CHANGELOG.md",
+		"LICENSE"
 	],
+	"engines": {
+		"node": ">=18.0.0"
+	},
 	"scripts": {
 		"build": "tsup",
 		"dev": "tsup --watch",
 		"lint": "tsc --noEmit",
-		"prepublishOnly": "npm run build"
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"data:sync": "node scripts/data-pipeline/fetch-and-build.mjs",
+		"prepublishOnly": "npm run lint && npm test && npm run build"
 	},
 	"peerDependencies": {
 		"react": ">=18.0.0"
+	},
+	"peerDependenciesMeta": {
+		"react": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@types/react": "^18.0.0",
 		"react": "^18.0.0",
 		"tsup": "^8.0.0",
-		"typescript": "^5.0.0"
+		"typescript": "^5.0.0",
+		"vitest": "^3.0.0"
 	}
 }
