@@ -1,0 +1,232 @@
+[
+  {
+    "id": "dhaka-north-city-corporation",
+    "shortCode": "DNCC",
+    "name": "Dhaka North City Corporation",
+    "bnName": "ঢাকা উত্তর সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "dhaka",
+    "districtId": "dhaka",
+    "divisionId": "dhaka",
+    "isMetropolitan": true,
+    "metropolitanCode": "DMP",
+    "wardsCount": 54,
+    "establishedYear": 2011,
+    "latitude": 23.7937,
+    "longitude": 90.4066,
+    "aliases": [
+      "DNCC",
+      "Dhaka North"
+    ]
+  },
+  {
+    "id": "dhaka-south-city-corporation",
+    "shortCode": "DSCC",
+    "name": "Dhaka South City Corporation",
+    "bnName": "ঢাকা দক্ষিণ সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "dhaka",
+    "districtId": "dhaka",
+    "divisionId": "dhaka",
+    "isMetropolitan": true,
+    "metropolitanCode": "DMP",
+    "wardsCount": 75,
+    "establishedYear": 2011,
+    "latitude": 23.7231,
+    "longitude": 90.4086,
+    "aliases": [
+      "DSCC",
+      "Dhaka South"
+    ]
+  },
+  {
+    "id": "chattogram-city-corporation",
+    "shortCode": "CCC",
+    "name": "Chattogram City Corporation",
+    "bnName": "চট্টগ্রাম সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "chattogram",
+    "districtId": "chattogram",
+    "divisionId": "chattogram",
+    "isMetropolitan": true,
+    "metropolitanCode": "CMP",
+    "wardsCount": 41,
+    "establishedYear": 1990,
+    "latitude": 22.3475,
+    "longitude": 91.8123,
+    "aliases": [
+      "CCC",
+      "Chittagong City Corporation"
+    ]
+  },
+  {
+    "id": "gazipur-city-corporation",
+    "shortCode": "GCC",
+    "name": "Gazipur City Corporation",
+    "bnName": "গাজীপুর সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "gazipur",
+    "districtId": "gazipur",
+    "divisionId": "dhaka",
+    "isMetropolitan": true,
+    "metropolitanCode": "GMP",
+    "wardsCount": 57,
+    "establishedYear": 2013,
+    "latitude": 23.9999,
+    "longitude": 90.4203,
+    "aliases": [
+      "GCC"
+    ]
+  },
+  {
+    "id": "narayanganj-city-corporation",
+    "shortCode": "NCC",
+    "name": "Narayanganj City Corporation",
+    "bnName": "নারায়ণগঞ্জ সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "narayanganj",
+    "districtId": "narayanganj",
+    "divisionId": "dhaka",
+    "isMetropolitan": false,
+    "wardsCount": 27,
+    "establishedYear": 2011,
+    "latitude": 23.6238,
+    "longitude": 90.5,
+    "aliases": [
+      "NCC"
+    ]
+  },
+  {
+    "id": "khulna-city-corporation",
+    "shortCode": "KCC",
+    "name": "Khulna City Corporation",
+    "bnName": "খুলনা সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "khulna",
+    "districtId": "khulna",
+    "divisionId": "khulna",
+    "isMetropolitan": true,
+    "metropolitanCode": "KMP",
+    "wardsCount": 31,
+    "establishedYear": 1984,
+    "latitude": 22.8156,
+    "longitude": 89.564,
+    "aliases": [
+      "KCC"
+    ]
+  },
+  {
+    "id": "rajshahi-city-corporation",
+    "shortCode": "RCC",
+    "name": "Rajshahi City Corporation",
+    "bnName": "রাজশাহী সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "rajshahi",
+    "districtId": "rajshahi",
+    "divisionId": "rajshahi",
+    "isMetropolitan": true,
+    "metropolitanCode": "RMP",
+    "wardsCount": 30,
+    "establishedYear": 1987,
+    "latitude": 24.3745,
+    "longitude": 88.6042,
+    "aliases": [
+      "RCC"
+    ]
+  },
+  {
+    "id": "sylhet-city-corporation",
+    "shortCode": "SCC",
+    "name": "Sylhet City Corporation",
+    "bnName": "সিলেট সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "sylhet",
+    "districtId": "sylhet",
+    "divisionId": "sylhet",
+    "isMetropolitan": true,
+    "metropolitanCode": "SMP",
+    "wardsCount": 42,
+    "establishedYear": 2002,
+    "latitude": 24.8949,
+    "longitude": 91.8687,
+    "aliases": [
+      "SCC"
+    ]
+  },
+  {
+    "id": "barishal-city-corporation",
+    "shortCode": "BCC",
+    "name": "Barishal City Corporation",
+    "bnName": "বরিশাল সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "barishal",
+    "districtId": "barishal",
+    "divisionId": "barishal",
+    "isMetropolitan": true,
+    "metropolitanCode": "BMP",
+    "wardsCount": 30,
+    "establishedYear": 2002,
+    "latitude": 22.701,
+    "longitude": 90.3535,
+    "aliases": [
+      "BCC",
+      "Barisal City Corporation"
+    ]
+  },
+  {
+    "id": "rangpur-city-corporation",
+    "shortCode": "RpCC",
+    "name": "Rangpur City Corporation",
+    "bnName": "রংপুর সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "rangpur",
+    "districtId": "rangpur",
+    "divisionId": "rangpur",
+    "isMetropolitan": true,
+    "metropolitanCode": "RpMP",
+    "wardsCount": 33,
+    "establishedYear": 2012,
+    "latitude": 25.7439,
+    "longitude": 89.2752,
+    "aliases": [
+      "RpCC"
+    ]
+  },
+  {
+    "id": "cumilla-city-corporation",
+    "shortCode": "COCC",
+    "name": "Cumilla City Corporation",
+    "bnName": "কুমিল্লা সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "cumilla",
+    "districtId": "cumilla",
+    "divisionId": "chattogram",
+    "isMetropolitan": false,
+    "wardsCount": 27,
+    "establishedYear": 2011,
+    "latitude": 23.4607,
+    "longitude": 91.1809,
+    "aliases": [
+      "COCC",
+      "Comilla City Corporation"
+    ]
+  },
+  {
+    "id": "mymensingh-city-corporation",
+    "shortCode": "MCC",
+    "name": "Mymensingh City Corporation",
+    "bnName": "ময়মনসিংহ সিটি কর্পোরেশন",
+    "level": "cityCorporation",
+    "parentId": "mymensingh",
+    "districtId": "mymensingh",
+    "divisionId": "mymensingh",
+    "isMetropolitan": false,
+    "wardsCount": 33,
+    "establishedYear": 2018,
+    "latitude": 24.7471,
+    "longitude": 90.4203,
+    "aliases": [
+      "MCC"
+    ]
+  }
+]

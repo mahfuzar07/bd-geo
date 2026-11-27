@@ -2,7 +2,7 @@
 
 বাংলাদেশের প্রশাসনিক তথ্য (বিভাগ, জেলা, উপজেলা, ইউনিয়ন), বাংলা ও ইংরেজি অনুসন্ধান এবং অফলাইন জিওস্পেশাল (GPS, রিভার্স জিওকোডিং, দূরত্ব নির্ণয়, GeoJSON) টুলকিট।
 
-- **৮টি বিভাগ**, **৬৪টি জেলা**, **৪৯৫টি উপজেলা** (মূল প্যাকেজে)
+- **৮টি বিভাগ**, **৬৪টি জেলা**, **১২টি সিটি কর্পোরেশন**, **৪৯৫টি উপজেলা**, এবং **১১৬টি মেট্রোপলিটন ও সিটি কর্পোরেশন থানা** (`DMP`, `CMP`, `KMP`, `RMP`, `SMP`, `BMP`, `RpMP`, `GMP` সহ)
 - **৪,৫৪০টি ইউনিয়ন** (`@mahfuzar/bd-geo/unions` থেকে ঐচ্ছিক লোড)
 - **অফলাইন রিভার্স ও ফরোয়ার্ড জিওকোডিং** (GeoJSON বাউন্ডারি সহ: `@mahfuzar/bd-geo/boundaries`)
 - **বাংলা ও ইংরেজি পূর্ণ সাপোর্ট** (Unicode NFC ও বানান-ভিন্নতা নরমালাইজেশন)
@@ -31,8 +31,11 @@ const divisions = geo.getDivisions({ language: 'bn' });
 // কোনো বিভাগের জেলাসমূহ
 const dhakaDistricts = geo.getDistrictsByDivision('ঢাকা');
 
-// কোনো জেলার উপজেলাসমূহ
+// কোনো জেলার উপজেলা ও মেট্রো থানাসমূহ
 const savarUpazilas = geo.getUpazilasByDistrict('dhaka');
+const dhakaCityCorps = geo.getCityCorporationsByDistrict('dhaka'); // DNCC, DSCC
+const dmpThanas = geo.getThanasByMetropolitan('DMP'); // ঢাকার ৫০টি মেট্রো থানা
+const dhakaAll = geo.getSubDistrictsByDistrict('dhaka'); // উপজেলা + থানা একসাথে (৫৫টি)
 
 // বাংলা বা ইংরেজিতে অনুসন্ধান
 const results = geo.search('সাভার');

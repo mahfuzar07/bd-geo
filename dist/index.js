@@ -1,33 +1,33 @@
 'use strict';
 
-var chunkVQFERTH6_js = require('./chunk-VQFERTH6.js');
+var chunkGSPHLUZF_js = require('./chunk-GSPHLUZF.js');
 var chunkG2NP3Y3J_js = require('./chunk-G2NP3Y3J.js');
 
 
 
 Object.defineProperty(exports, "BDGeo", {
   enumerable: true,
-  get: function () { return chunkVQFERTH6_js.BDGeo; }
+  get: function () { return chunkGSPHLUZF_js.BDGeo; }
 });
 Object.defineProperty(exports, "containsBangla", {
   enumerable: true,
-  get: function () { return chunkVQFERTH6_js.containsBangla; }
+  get: function () { return chunkGSPHLUZF_js.containsBangla; }
 });
 Object.defineProperty(exports, "formatHierarchyAddress", {
   enumerable: true,
-  get: function () { return chunkVQFERTH6_js.formatHierarchyAddress; }
+  get: function () { return chunkGSPHLUZF_js.formatHierarchyAddress; }
 });
 Object.defineProperty(exports, "getEntityName", {
   enumerable: true,
-  get: function () { return chunkVQFERTH6_js.getEntityName; }
+  get: function () { return chunkGSPHLUZF_js.getEntityName; }
 });
 Object.defineProperty(exports, "normalizeBangla", {
   enumerable: true,
-  get: function () { return chunkVQFERTH6_js.normalizeBangla; }
+  get: function () { return chunkGSPHLUZF_js.normalizeBangla; }
 });
 Object.defineProperty(exports, "normalizeEnglish", {
   enumerable: true,
-  get: function () { return chunkVQFERTH6_js.normalizeEnglish; }
+  get: function () { return chunkGSPHLUZF_js.normalizeEnglish; }
 });
 Object.defineProperty(exports, "BANGLADESH_BBOX", {
   enumerable: true,

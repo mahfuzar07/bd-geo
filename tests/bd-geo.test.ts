@@ -99,4 +99,50 @@ describe('BDGeo Hierarchy, Bilingual & Search API', () => {
     expect(customGeo.getMouzasByUpazila('savar')).toHaveLength(1);
     expect(customGeo.search('আমিনবাজার')[0].entity.level).toBe('village');
   });
+
+  it('supports all 12 City Corporations, 8 Metropolitan Police units, and metropolitan/urban thanas', () => {
+    expect(geo.getCityCorporations()).toHaveLength(12);
+    expect(geo.getCityCorporation('DNCC')?.id).toBe('dhaka-north-city-corporation');
+    expect(geo.getCityCorporation('DSCC')?.id).toBe('dhaka-south-city-corporation');
+    expect(geo.getCityCorporationsByDistrict('dhaka')).toHaveLength(2);
+    expect(geo.getCityCorporationsByDivision('dhaka')).toHaveLength(4); // DNCC, DSCC, GCC, NCC
+
+    expect(geo.getThanasByMetropolitan('DMP')).toHaveLength(50);
+    expect(geo.getThanasByCityCorporation('DNCC')).toHaveLength(26);
+    expect(geo.getThanasByCityCorporation('DSCC')).toHaveLength(24);
+    expect(geo.getThanasByMetropolitan('CMP')).toHaveLength(16);
+    expect(geo.getThanasByMetropolitan('KMP')).toHaveLength(8);
+    expect(geo.getThanasByMetropolitan('RMP')).toHaveLength(12);
+    expect(geo.getThanasByMetropolitan('SMP')).toHaveLength(6);
+    expect(geo.getThanasByMetropolitan('BMP')).toHaveLength(4);
+    expect(geo.getThanasByMetropolitan('RpMP')).toHaveLength(6);
+    expect(geo.getThanasByMetropolitan('GMP')).toHaveLength(8);
+
+    // Combined sub-districts (Upazilas + Thanas) for Dhaka district = 50 + 5 = 55
+    const dhakaAll = geo.getSubDistrictsByDistrict('dhaka');
+    expect(dhakaAll).toHaveLength(55);
+    expect(geo.getUpazilasByDistrict('dhaka', { includeThanas: true })).toHaveLength(55);
+    expect(geo.getUpazilasByDistrict('dhaka')).toHaveLength(5);
+
+    // Alias and bilingual lookups
+    expect(geo.getThana('Uttara')?.id).toBe('uttara-east');
+    expect(geo.getThana('Vatara')?.id).toBe('bhatara');
+    expect(geo.getThana('Bashundhara R/A')?.id).toBe('bhatara');
+    expect(geo.getThana('ধানমন্ডি')?.id).toBe('dhanmondi');
+
+    const mirpurHierarchy = geo.getHierarchy('dhaka-mirpur');
+    expect(mirpurHierarchy?.thana?.id).toBe('dhaka-mirpur');
+    expect(mirpurHierarchy?.cityCorporation?.shortCode).toBe('DNCC');
+    expect(mirpurHierarchy?.district?.id).toBe('dhaka');
+    expect(mirpurHierarchy?.division?.id).toBe('dhaka');
+
+    const mirpurAddrBn = geo.getAddress('dhaka-mirpur', { language: 'bn' });
+    expect(mirpurAddrBn).toContain('মিরপুর থানা');
+    expect(mirpurAddrBn).toContain('ঢাকা উত্তর সিটি কর্পোরেশন');
+    expect(mirpurAddrBn).toContain('ঢাকা জেলা');
+
+    expect(geo.search('পাঁচলাইশ')[0].entity.id).toBe('panchlaish');
+    expect(geo.search('সোনাডাঙ্গা')[0].entity.id).toBe('sonadanga');
+    expect(geo.search('বোয়ালিয়া')[0].entity.id).toBe('boalia');
+  });
 });

@@ -80,7 +80,7 @@ describe('Geospatial Utilities & Geocoding', () => {
   });
 
   it('reverse geocodes real Bangladesh GPS coordinates using polygon containment', () => {
-    // Dhaka (Gulshan / Banani)
+    // Dhaka (Banani / Gulshan border)
     const dhakaRes = geoWithBoundaries.reverseGeocode({
       latitude: 23.7937,
       longitude: 90.4066,
@@ -89,7 +89,46 @@ describe('Geospatial Utilities & Geocoding', () => {
     expect(dhakaRes.accuracy).toBe('polygon');
     expect(dhakaRes.division?.id).toBe('dhaka');
     expect(dhakaRes.district?.id).toBe('dhaka');
+    expect(dhakaRes.thana?.id).toBe('gulshan');
+    expect(dhakaRes.cityCorporation?.id).toBe('dhaka-north-city-corporation');
     expect(dhakaRes.coordinate.altitude).toBe(14);
+
+    // Dhaka Mirpur (must resolve to Dhaka Mirpur thana, NOT Kushtia Mirpur)
+    const mirpurRes = geoWithBoundaries.reverseGeocode({
+      latitude: 23.7935,
+      longitude: 90.3627,
+    });
+    expect(mirpurRes.accuracy).toBe('polygon');
+    expect(mirpurRes.thana?.id).toBe('dhaka-mirpur');
+    expect(mirpurRes.district?.id).toBe('dhaka');
+
+    // Chattogram Panchlaish
+    const ctgRes = geoWithBoundaries.reverseGeocode({
+      latitude: 22.368,
+      longitude: 91.832,
+    });
+    expect(ctgRes.accuracy).toBe('polygon');
+    expect(ctgRes.thana?.id).toBe('panchlaish');
+    expect(ctgRes.cityCorporation?.id).toBe('chattogram-city-corporation');
+    expect(ctgRes.district?.id).toBe('chattogram');
+
+    // Khulna Sonadanga
+    const khulnaRes = geoWithBoundaries.reverseGeocode({
+      latitude: 22.818,
+      longitude: 89.54,
+    });
+    expect(khulnaRes.accuracy).toBe('polygon');
+    expect(khulnaRes.thana?.id).toBe('sonadanga');
+    expect(khulnaRes.cityCorporation?.id).toBe('khulna-city-corporation');
+
+    // Rajshahi Boalia
+    const rajshahiRes = geoWithBoundaries.reverseGeocode({
+      latitude: 24.374,
+      longitude: 88.604,
+    });
+    expect(rajshahiRes.accuracy).toBe('polygon');
+    expect(rajshahiRes.thana?.id).toBe('boalia');
+    expect(rajshahiRes.cityCorporation?.id).toBe('rajshahi-city-corporation');
 
     // Sylhet City
     const sylhetRes = geoWithBoundaries.reverseGeocode({

@@ -74,7 +74,9 @@ export function getEntityName(
 const LEVEL_LABELS_BN: Record<AnyAdminEntity['level'], string> = {
   division: 'বিভাগ',
   district: 'জেলা',
+  cityCorporation: 'সিটি কর্পোরেশন',
   upazila: 'উপজেলা',
+  thana: 'থানা',
   union: 'ইউনিয়ন',
   village: 'গ্রাম',
   mouza: 'মৌজা',
@@ -93,7 +95,12 @@ export function formatHierarchyAddress(
   if (language === 'bn') {
     return ordered
       .map((item) => {
-        const suffix = item.level === 'division' || item.level === 'district' ? ` ${LEVEL_LABELS_BN[item.level]}` : '';
+        const suffix =
+          item.level === 'division' || item.level === 'district'
+            ? ` ${LEVEL_LABELS_BN[item.level]}`
+            : item.level === 'thana' && !item.bnName.endsWith('থানা')
+              ? ` ${LEVEL_LABELS_BN.thana}`
+              : '';
         return `${item.bnName}${suffix}`;
       })
       .join(', ');

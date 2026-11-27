@@ -7,10 +7,22 @@ export type Language = 'en' | 'bn';
 export type AdminLevel =
   | 'division'
   | 'district'
+  | 'cityCorporation'
   | 'upazila'
+  | 'thana'
   | 'union'
   | 'village'
   | 'mouza';
+
+export type MetropolitanCode =
+  | 'DMP'
+  | 'CMP'
+  | 'KMP'
+  | 'RMP'
+  | 'SMP'
+  | 'BMP'
+  | 'RpMP'
+  | 'GMP';
 
 export type DistanceUnit = 'km' | 'm' | 'mi';
 
@@ -112,6 +124,7 @@ export interface GeoEntity {
   altitude?: number;
   elevation?: number;
   url?: string;
+  aliases?: string[];
   metadata?: Record<string, unknown>;
 }
 
@@ -125,12 +138,36 @@ export interface DistrictEntity extends GeoEntity {
   divisionId: string;
 }
 
+export interface CityCorporationEntity extends GeoEntity {
+  level: 'cityCorporation';
+  shortCode: string;
+  parentId: string;
+  districtId: string;
+  divisionId: string;
+  isMetropolitan: boolean;
+  metropolitanCode?: MetropolitanCode;
+  wardsCount?: number;
+  establishedYear?: number;
+}
+
 export interface UpazilaEntity extends GeoEntity {
   level: 'upazila';
   parentId: string;
   districtId: string;
   divisionId: string;
 }
+
+export interface ThanaEntity extends GeoEntity {
+  level: 'thana';
+  parentId: string;
+  districtId: string;
+  divisionId: string;
+  cityCorporationId?: string;
+  metropolitanCode?: MetropolitanCode;
+  isMetropolitan: boolean;
+}
+
+export type SubDistrictEntity = UpazilaEntity | ThanaEntity;
 
 export interface UnionEntity extends GeoEntity {
   level: 'union';
@@ -162,7 +199,9 @@ export interface MouzaEntity extends GeoEntity {
 export type AnyAdminEntity =
   | DivisionEntity
   | DistrictEntity
+  | CityCorporationEntity
   | UpazilaEntity
+  | ThanaEntity
   | UnionEntity
   | VillageEntity
   | MouzaEntity;
@@ -189,6 +228,10 @@ export interface QueryOptions {
   language?: Language;
 }
 
+export interface UpazilaQueryOptions extends QueryOptions {
+  includeThanas?: boolean;
+}
+
 export interface SearchOptions {
   level?: AdminLevel | AdminLevel[];
   parentId?: string;
@@ -206,7 +249,9 @@ export interface SearchResult<T extends GeoEntity = AnyAdminEntity> {
 export interface HierarchyResult {
   division?: DivisionEntity;
   district?: DistrictEntity;
+  cityCorporation?: CityCorporationEntity;
   upazila?: UpazilaEntity;
+  thana?: ThanaEntity;
   union?: UnionEntity;
   village?: VillageEntity;
   mouza?: MouzaEntity;
@@ -228,7 +273,9 @@ export interface ReverseGeocodeResult {
   distanceKm?: number;
   division?: DivisionEntity;
   district?: DistrictEntity;
+  cityCorporation?: CityCorporationEntity;
   upazila?: UpazilaEntity;
+  thana?: ThanaEntity;
   union?: UnionEntity;
   village?: VillageEntity;
   mouza?: MouzaEntity;
@@ -257,7 +304,9 @@ export interface GeoDataProvider {
   name: string;
   divisions?: DivisionEntity[];
   districts?: DistrictEntity[];
+  cityCorporations?: CityCorporationEntity[];
   upazilas?: UpazilaEntity[];
+  thanas?: ThanaEntity[];
   unions?: UnionEntity[];
   villages?: VillageEntity[];
   mouzas?: MouzaEntity[];
@@ -268,7 +317,9 @@ export interface BDGeoConfig {
   defaultLanguage?: Language;
   divisions?: DivisionEntity[];
   districts?: DistrictEntity[];
+  cityCorporations?: CityCorporationEntity[];
   upazilas?: UpazilaEntity[];
+  thanas?: ThanaEntity[];
   unions?: UnionEntity[];
   villages?: VillageEntity[];
   mouzas?: MouzaEntity[];
@@ -281,7 +332,9 @@ export interface DatasetMetadata {
   counts: {
     divisions: number;
     districts: number;
+    cityCorporations: number;
     upazilas: number;
+    thanas: number;
     unions: number;
     villages: number;
     mouzas: number;

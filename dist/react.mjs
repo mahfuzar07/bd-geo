@@ -1,4 +1,4 @@
-import { BDGeo } from './chunk-442CN3AR.mjs';
+import { BDGeo } from './chunk-EKTU7UAW.mjs';
 import './chunk-CF5LHRTD.mjs';
 import { useMemo } from 'react';
 
@@ -1030,7 +1030,33 @@ function useBDGeo(config) {
 function useGeoSearch(query, options) {
   return useMemo(() => sharedGeo.search(query, options), [query, options]);
 }
+function useCityCorporations(districtOrDivisionRef, options) {
+  return useMemo(() => {
+    if (!districtOrDivisionRef) return sharedGeo.getCityCorporations(options);
+    const byDistrict = sharedGeo.getCityCorporationsByDistrict(districtOrDivisionRef, options);
+    if (byDistrict.length > 0) return byDistrict;
+    return sharedGeo.getCityCorporationsByDivision(districtOrDivisionRef, options);
+  }, [districtOrDivisionRef, options == null ? void 0 : options.language]);
+}
+function useThanas(districtOrCityCorpRef, options) {
+  return useMemo(() => {
+    if (!districtOrCityCorpRef) return sharedGeo.getThanas(options);
+    const byCityCorp = sharedGeo.getThanasByCityCorporation(districtOrCityCorpRef, options);
+    if (byCityCorp.length > 0) return byCityCorp;
+    const byDistrict = sharedGeo.getThanasByDistrict(districtOrCityCorpRef, options);
+    if (byDistrict.length > 0) return byDistrict;
+    return typeof districtOrCityCorpRef === "string" ? sharedGeo.getThanasByMetropolitan(districtOrCityCorpRef, options) : [];
+  }, [districtOrCityCorpRef, options == null ? void 0 : options.language]);
+}
+function useSubDistricts(districtRef, options) {
+  return useMemo(() => {
+    if (!districtRef) {
+      return [...sharedGeo.getThanas(options), ...sharedGeo.getUpazilas(options)];
+    }
+    return sharedGeo.getSubDistrictsByDistrict(districtRef, options);
+  }, [districtRef, options == null ? void 0 : options.language]);
+}
 
-export { useBDGeo, useBangladesh, useDistricts, useDivisions, useGeoSearch, useUpazilas };
+export { useBDGeo, useBangladesh, useCityCorporations, useDistricts, useDivisions, useGeoSearch, useSubDistricts, useThanas, useUpazilas };
 //# sourceMappingURL=react.mjs.map
 //# sourceMappingURL=react.mjs.map

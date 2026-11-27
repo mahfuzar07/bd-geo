@@ -1,6 +1,8 @@
 import defaultDivisions from '../data/divisions.json';
 import defaultDistricts from '../data/districts.json';
+import defaultCityCorporations from '../data/city-corporations.json';
 import defaultUpazilas from '../data/upazilas.json';
+import defaultThanas from '../data/thanas.json';
 import defaultAdm1Boundaries from '../data/boundaries-adm1.json';
 import datasetMetadata from '../data/metadata.json';
 import {
@@ -24,6 +26,7 @@ import type {
   BDGeoConfig,
   BoundaryFeature,
   BoundaryFeatureCollection,
+  CityCorporationEntity,
   Coordinate,
   Coordinate2D,
   DatasetMetadata,
@@ -39,14 +42,18 @@ import type {
   GeoJSONPoint,
   HierarchyResult,
   Language,
+  MetropolitanCode,
   MouzaEntity,
   QueryOptions,
   ReverseGeocodeOptions,
   ReverseGeocodeResult,
   SearchOptions,
   SearchResult,
+  SubDistrictEntity,
+  ThanaEntity,
   UnionEntity,
   UpazilaEntity,
+  UpazilaQueryOptions,
   VillageEntity,
 } from './types';
 
@@ -61,7 +68,9 @@ export class BDGeo {
 
   private divisions: DivisionEntity[] = [];
   private districts: DistrictEntity[] = [];
+  private cityCorporations: CityCorporationEntity[] = [];
   private upazilas: UpazilaEntity[] = [];
+  private thanas: ThanaEntity[] = [];
   private unions: UnionEntity[] = [];
   private villages: VillageEntity[] = [];
   private mouzas: MouzaEntity[] = [];
@@ -74,7 +83,13 @@ export class BDGeo {
   private byLevelAndNameBn = new Map<string, AnyAdminEntity[]>();
 
   private districtsByDivision = new Map<string, DistrictEntity[]>();
+  private cityCorporationsByDivision = new Map<string, CityCorporationEntity[]>();
+  private cityCorporationsByDistrict = new Map<string, CityCorporationEntity[]>();
+  private cityCorporationsByShortCode = new Map<string, CityCorporationEntity>();
   private upazilasByDistrict = new Map<string, UpazilaEntity[]>();
+  private thanasByDistrict = new Map<string, ThanaEntity[]>();
+  private thanasByCityCorporation = new Map<string, ThanaEntity[]>();
+  private thanasByMetropolitan = new Map<string, ThanaEntity[]>();
   private unionsByUpazila = new Map<string, UnionEntity[]>();
   private villagesByUnion = new Map<string, VillageEntity[]>();
   private mouzasByUnion = new Map<string, MouzaEntity[]>();
@@ -88,7 +103,9 @@ export class BDGeo {
 
     this.divisions = (config.divisions ?? defaultDivisions) as DivisionEntity[];
     this.districts = (config.districts ?? defaultDistricts) as DistrictEntity[];
+    this.cityCorporations = (config.cityCorporations ?? defaultCityCorporations) as CityCorporationEntity[];
     this.upazilas = (config.upazilas ?? defaultUpazilas) as UpazilaEntity[];
+    this.thanas = (config.thanas ?? defaultThanas) as ThanaEntity[];
     this.unions = config.unions ?? [];
     this.villages = config.villages ?? [];
     this.mouzas = config.mouzas ?? [];
@@ -132,6 +149,22 @@ export class BDGeo {
     enList.push(entity);
     this.byLevelAndNameEn.set(enKey, enList);
 
+    if (entity.aliases) {
+      for (const alias of entity.aliases) {
+        if (containsBangla(alias)) {
+          const bnAliasKey = `${entity.level}:${normalizeBangla(alias)}`;
+          const bnAliasList = this.byLevelAndNameBn.get(bnAliasKey) ?? [];
+          if (!bnAliasList.includes(entity)) bnAliasList.push(entity);
+          this.byLevelAndNameBn.set(bnAliasKey, bnAliasList);
+        } else {
+          const enAliasKey = `${entity.level}:${normalizeEnglish(alias)}`;
+          const enAliasList = this.byLevelAndNameEn.get(enAliasKey) ?? [];
+          if (!enAliasList.includes(entity)) enAliasList.push(entity);
+          this.byLevelAndNameEn.set(enAliasKey, enAliasList);
+        }
+      }
+    }
+
     if (entity.bnName) {
       const bnKey = `${entity.level}:${normalizeBangla(entity.bnName)}`;
       const bnList = this.byLevelAndNameBn.get(bnKey) ?? [];
@@ -147,7 +180,13 @@ export class BDGeo {
     this.byLevelAndNameEn.clear();
     this.byLevelAndNameBn.clear();
     this.districtsByDivision.clear();
+    this.cityCorporationsByDivision.clear();
+    this.cityCorporationsByDistrict.clear();
+    this.cityCorporationsByShortCode.clear();
     this.upazilasByDistrict.clear();
+    this.thanasByDistrict.clear();
+    this.thanasByCityCorporation.clear();
+    this.thanasByMetropolitan.clear();
     this.unionsByUpazila.clear();
     this.villagesByUnion.clear();
     this.mouzasByUnion.clear();
@@ -162,11 +201,38 @@ export class BDGeo {
       list.push(d);
       this.districtsByDivision.set(d.divisionId, list);
     }
+    for (const cc of this.cityCorporations) {
+      this.indexEntity(cc);
+      this.cityCorporationsByShortCode.set(cc.shortCode.toUpperCase(), cc);
+      const divList = this.cityCorporationsByDivision.get(cc.divisionId) ?? [];
+      divList.push(cc);
+      this.cityCorporationsByDivision.set(cc.divisionId, divList);
+      const distList = this.cityCorporationsByDistrict.get(cc.districtId) ?? [];
+      distList.push(cc);
+      this.cityCorporationsByDistrict.set(cc.districtId, distList);
+    }
     for (const u of this.upazilas) {
       this.indexEntity(u);
       const list = this.upazilasByDistrict.get(u.districtId) ?? [];
       list.push(u);
       this.upazilasByDistrict.set(u.districtId, list);
+    }
+    for (const t of this.thanas) {
+      this.indexEntity(t);
+      const distList = this.thanasByDistrict.get(t.districtId) ?? [];
+      distList.push(t);
+      this.thanasByDistrict.set(t.districtId, distList);
+      if (t.cityCorporationId) {
+        const ccList = this.thanasByCityCorporation.get(t.cityCorporationId) ?? [];
+        ccList.push(t);
+        this.thanasByCityCorporation.set(t.cityCorporationId, ccList);
+      }
+      if (t.metropolitanCode) {
+        const metroKey = t.metropolitanCode.toUpperCase();
+        const mList = this.thanasByMetropolitan.get(metroKey) ?? [];
+        mList.push(t);
+        this.thanasByMetropolitan.set(metroKey, mList);
+      }
     }
     for (const un of this.unions) {
       this.indexEntity(un);
@@ -249,7 +315,9 @@ export class BDGeo {
   public registerProvider(provider: GeoDataProvider): this {
     if (provider.divisions) this.divisions = provider.divisions;
     if (provider.districts) this.districts = provider.districts;
+    if (provider.cityCorporations) this.cityCorporations = provider.cityCorporations;
     if (provider.upazilas) this.upazilas = provider.upazilas;
+    if (provider.thanas) this.thanas = provider.thanas;
     if (provider.unions) this.unions = [...this.unions, ...provider.unions];
     if (provider.villages) this.villages = [...this.villages, ...provider.villages];
     if (provider.mouzas) this.mouzas = [...this.mouzas, ...provider.mouzas];
@@ -300,7 +368,9 @@ export class BDGeo {
         rev.village ??
         rev.mouza ??
         rev.union ??
+        rev.thana ??
         rev.upazila ??
+        rev.cityCorporation ??
         rev.district ??
         rev.division
       );
@@ -309,7 +379,7 @@ export class BDGeo {
     if (typeof ref === 'number') {
       const levels: AdminLevel[] = preferredLevel
         ? [preferredLevel]
-        : ['division', 'district', 'upazila', 'union', 'village', 'mouza'];
+        : ['division', 'district', 'cityCorporation', 'upazila', 'thana', 'union', 'village', 'mouza'];
       for (const lvl of levels) {
         const list = this.getEntitiesByLevel(lvl);
         const match = list.find((e) => e.legacyId === ref);
@@ -334,6 +404,12 @@ export class BDGeo {
       return byId;
     }
 
+    // 1.5. City Corporation shortCode match (e.g. DNCC, DSCC, CCC)
+    if (!preferredLevel || preferredLevel === 'cityCorporation') {
+      const byShortCode = this.cityCorporationsByShortCode.get(raw.toUpperCase());
+      if (byShortCode) return byShortCode;
+    }
+
     // 2. Direct BBS code match
     const byCode = this.byCode.get(raw.toUpperCase());
     if (byCode && (!preferredLevel || byCode.level === preferredLevel)) {
@@ -343,7 +419,7 @@ export class BDGeo {
     // 3. Name match (Bangla or English)
     const levels: AdminLevel[] = preferredLevel
       ? [preferredLevel]
-      : ['division', 'district', 'upazila', 'union', 'village', 'mouza'];
+      : ['division', 'district', 'cityCorporation', 'upazila', 'thana', 'union', 'village', 'mouza'];
 
     if (containsBangla(raw)) {
       const bnNorm = normalizeBangla(raw);
@@ -359,7 +435,7 @@ export class BDGeo {
       }
     }
 
-    return byId ?? byCode;
+    return preferredLevel ? undefined : (byId ?? byCode);
   }
 
   private getEntitiesByLevel(level: AdminLevel): AnyAdminEntity[] {
@@ -368,8 +444,12 @@ export class BDGeo {
         return this.divisions;
       case 'district':
         return this.districts;
+      case 'cityCorporation':
+        return this.cityCorporations;
       case 'upazila':
         return this.upazilas;
+      case 'thana':
+        return this.thanas;
       case 'union':
         return this.unions;
       case 'village':
@@ -419,6 +499,35 @@ export class BDGeo {
     return this.formatEntityList(list, options);
   }
 
+  public getCityCorporations(options?: QueryOptions): CityCorporationEntity[] {
+    return this.formatEntityList(this.cityCorporations, options);
+  }
+
+  public getCityCorporation(ref: EntityReference): CityCorporationEntity | undefined {
+    const entity = this.resolveEntity(ref, 'cityCorporation');
+    return entity?.level === 'cityCorporation' ? entity : undefined;
+  }
+
+  public getCityCorporationsByDivision(
+    divisionRef: EntityReference,
+    options?: QueryOptions,
+  ): CityCorporationEntity[] {
+    const div = this.getDivision(divisionRef);
+    if (!div) return [];
+    const list = this.cityCorporationsByDivision.get(div.id) ?? [];
+    return this.formatEntityList(list, options);
+  }
+
+  public getCityCorporationsByDistrict(
+    districtRef: EntityReference,
+    options?: QueryOptions,
+  ): CityCorporationEntity[] {
+    const dist = this.getDistrict(districtRef);
+    if (!dist) return [];
+    const list = this.cityCorporationsByDistrict.get(dist.id) ?? [];
+    return this.formatEntityList(list, options);
+  }
+
   public getUpazilas(options?: QueryOptions): UpazilaEntity[] {
     return this.formatEntityList(this.upazilas, options);
   }
@@ -430,12 +539,70 @@ export class BDGeo {
 
   public getUpazilasByDistrict(
     districtRef: EntityReference,
-    options?: QueryOptions,
-  ): UpazilaEntity[] {
+    options?: QueryOptions & { includeThanas?: false },
+  ): UpazilaEntity[];
+  public getUpazilasByDistrict(
+    districtRef: EntityReference,
+    options: QueryOptions & { includeThanas: true },
+  ): SubDistrictEntity[];
+  public getUpazilasByDistrict(
+    districtRef: EntityReference,
+    options?: UpazilaQueryOptions,
+  ): SubDistrictEntity[] {
     const dist = this.getDistrict(districtRef);
     if (!dist) return [];
-    const list = this.upazilasByDistrict.get(dist.id) ?? [];
+    const upazilas = this.upazilasByDistrict.get(dist.id) ?? [];
+    if (options?.includeThanas) {
+      const thanas = this.thanasByDistrict.get(dist.id) ?? [];
+      return this.formatEntityList([...thanas, ...upazilas], options);
+    }
+    return this.formatEntityList(upazilas, options);
+  }
+
+  public getThanas(options?: QueryOptions): ThanaEntity[] {
+    return this.formatEntityList(this.thanas, options);
+  }
+
+  public getThana(ref: EntityReference): ThanaEntity | undefined {
+    const entity = this.resolveEntity(ref, 'thana');
+    return entity?.level === 'thana' ? entity : undefined;
+  }
+
+  public getThanasByDistrict(
+    districtRef: EntityReference,
+    options?: QueryOptions,
+  ): ThanaEntity[] {
+    const dist = this.getDistrict(districtRef);
+    if (!dist) return [];
+    const list = this.thanasByDistrict.get(dist.id) ?? [];
     return this.formatEntityList(list, options);
+  }
+
+  public getThanasByCityCorporation(
+    cityCorpRef: EntityReference,
+    options?: QueryOptions,
+  ): ThanaEntity[] {
+    const cc = this.getCityCorporation(cityCorpRef);
+    if (!cc) return [];
+    const list = this.thanasByCityCorporation.get(cc.id) ?? [];
+    return this.formatEntityList(list, options);
+  }
+
+  public getThanasByMetropolitan(
+    metroCode: MetropolitanCode | string,
+    options?: QueryOptions,
+  ): ThanaEntity[] {
+    const key = String(metroCode ?? '').trim().toUpperCase();
+    if (!key) return [];
+    const list = this.thanasByMetropolitan.get(key) ?? [];
+    return this.formatEntityList(list, options);
+  }
+
+  public getSubDistrictsByDistrict(
+    districtRef: EntityReference,
+    options?: QueryOptions,
+  ): SubDistrictEntity[] {
+    return this.getUpazilasByDistrict(districtRef, { ...options, includeThanas: true });
   }
 
   public getUnions(options?: QueryOptions): UnionEntity[] {
@@ -510,6 +677,16 @@ export class BDGeo {
       return result;
     }
 
+    if (entity.level === 'cityCorporation') {
+      const dist = this.byLevelAndId.get(`district:${entity.districtId}`) as DistrictEntity | undefined;
+      const div = this.byLevelAndId.get(`division:${entity.divisionId}`) as DivisionEntity | undefined;
+      result.division = div;
+      result.district = dist;
+      result.cityCorporation = entity;
+      result.path = [div, dist, entity].filter(Boolean) as AnyAdminEntity[];
+      return result;
+    }
+
     if (entity.level === 'upazila') {
       const dist = this.byLevelAndId.get(`district:${entity.districtId}`) as DistrictEntity | undefined;
       const div = this.byLevelAndId.get(`division:${entity.divisionId}`) as DivisionEntity | undefined;
@@ -517,6 +694,22 @@ export class BDGeo {
       result.district = dist;
       result.upazila = entity;
       result.path = [div, dist, entity].filter(Boolean) as AnyAdminEntity[];
+      return result;
+    }
+
+    if (entity.level === 'thana') {
+      const cc = entity.cityCorporationId
+        ? (this.byLevelAndId.get(`cityCorporation:${entity.cityCorporationId}`) as
+            | CityCorporationEntity
+            | undefined)
+        : undefined;
+      const dist = this.byLevelAndId.get(`district:${entity.districtId}`) as DistrictEntity | undefined;
+      const div = this.byLevelAndId.get(`division:${entity.divisionId}`) as DivisionEntity | undefined;
+      result.division = div;
+      result.district = dist;
+      result.cityCorporation = cc;
+      result.thana = entity;
+      result.path = [div, dist, cc, entity].filter(Boolean) as AnyAdminEntity[];
       return result;
     }
 
@@ -592,7 +785,16 @@ export class BDGeo {
       ? Array.isArray(options.level)
         ? options.level
         : [options.level]
-      : ['division', 'district', 'upazila', 'union', 'village', 'mouza'];
+      : [
+          'division',
+          'district',
+          'cityCorporation',
+          'upazila',
+          'thana',
+          'union',
+          'village',
+          'mouza',
+        ];
 
     const isBn = containsBangla(raw);
     const normBn = isBn ? normalizeBangla(raw) : '';
@@ -618,6 +820,12 @@ export class BDGeo {
         } else if (entity.code && entity.code.toUpperCase() === rawUpper) {
           score = 0.98;
           matchedField = 'code';
+        } else if (
+          entity.level === 'cityCorporation' &&
+          entity.shortCode.toUpperCase() === rawUpper
+        ) {
+          score = 0.98;
+          matchedField = 'alias';
         } else if (isBn) {
           const entityBn = normalizeBangla(entity.bnName);
           if (entityBn === normBn) {
@@ -648,6 +856,34 @@ export class BDGeo {
           }
         }
 
+        if (score < 0.94 && entity.aliases?.length) {
+          for (const alias of entity.aliases) {
+            if (isBn && containsBangla(alias)) {
+              const aliasBn = normalizeBangla(alias);
+              if (aliasBn === normBn && score < 0.94) {
+                score = 0.94;
+                matchedField = 'alias';
+              } else if (aliasBn.includes(normBn) && score < 0.72) {
+                score = 0.72;
+                matchedField = 'alias';
+              }
+            } else if (!isBn && !containsBangla(alias)) {
+              const aliasEn = normalizeEnglish(alias);
+              const rawAlias = alias.toLowerCase();
+              if ((aliasEn === normEn || rawAlias === rawLower) && score < 0.94) {
+                score = 0.94;
+                matchedField = 'alias';
+              } else if ((aliasEn.startsWith(normEn) || rawAlias.startsWith(rawLower)) && score < 0.82) {
+                score = 0.82;
+                matchedField = 'alias';
+              } else if ((aliasEn.includes(normEn) || rawAlias.includes(rawLower)) && score < 0.68) {
+                score = 0.68;
+                matchedField = 'alias';
+              }
+            }
+          }
+        }
+
         if (score > 0) {
           results.push({
             entity,
@@ -662,10 +898,12 @@ export class BDGeo {
     const levelRank: Record<AdminLevel, number> = {
       division: 0,
       district: 1,
-      upazila: 2,
-      union: 3,
-      village: 4,
-      mouza: 5,
+      cityCorporation: 2,
+      upazila: 3,
+      thana: 4,
+      union: 5,
+      village: 6,
+      mouza: 7,
     };
 
     results.sort(
@@ -696,13 +934,35 @@ export class BDGeo {
 
     let division: DivisionEntity | undefined;
     let district: DistrictEntity | undefined;
+    let cityCorporation: CityCorporationEntity | undefined;
     let upazila: UpazilaEntity | undefined;
+    let thana: ThanaEntity | undefined;
     let union: UnionEntity | undefined;
     let accuracy: ReverseGeocodeResult['accuracy'] = 'none';
     let distanceKm: number | undefined;
 
     // 1. Check loaded polygon boundaries from most specific to broadest
-    const upazilaPolygons = this.boundariesByLevel.get('upazila');
+    const thanaPolygons = this.boundariesByLevel.get('thana');
+    if (thanaPolygons) {
+      for (const f of thanaPolygons) {
+        if (isPointInGeometry(normalized, f.geometry, f.properties.bbox)) {
+          thana = this.getThana(f.properties.id);
+          if (thana) {
+            cityCorporation = thana.cityCorporationId
+              ? (this.byLevelAndId.get(`cityCorporation:${thana.cityCorporationId}`) as
+                  | CityCorporationEntity
+                  | undefined)
+              : undefined;
+            district = this.byLevelAndId.get(`district:${thana.districtId}`) as DistrictEntity | undefined;
+            division = this.byLevelAndId.get(`division:${thana.divisionId}`) as DivisionEntity | undefined;
+            accuracy = 'polygon';
+            break;
+          }
+        }
+      }
+    }
+
+    const upazilaPolygons = !thana ? this.boundariesByLevel.get('upazila') : undefined;
     if (upazilaPolygons) {
       for (const f of upazilaPolygons) {
         if (isPointInGeometry(normalized, f.geometry, f.properties.bbox)) {
@@ -748,23 +1008,39 @@ export class BDGeo {
       }
     }
 
-    // 2. If upazila wasn't resolved by polygon, find nearest upazila within district/division (or globally)
-    if (!upazila) {
-      const candidates = district
-        ? this.getUpazilasByDistrict(district.id)
+    // 2. If thana/upazila wasn't resolved by polygon, find nearest within district/division (or globally)
+    if (!thana && !upazila) {
+      const candidates: SubDistrictEntity[] = district
+        ? this.getSubDistrictsByDistrict(district.id)
         : division
-          ? this.upazilas.filter((u) => u.divisionId === division!.id)
-          : this.upazilas;
+          ? [
+              ...this.thanas.filter((t) => t.divisionId === division!.id),
+              ...this.upazilas.filter((u) => u.divisionId === division!.id),
+            ]
+          : [...this.thanas, ...this.upazilas];
 
       const nearest = this.findNearestFromList(normalized, candidates, maxDistanceKm);
       if (nearest) {
-        upazila = nearest.entity;
+        if (nearest.entity.level === 'thana') {
+          thana = nearest.entity;
+          cityCorporation = thana.cityCorporationId
+            ? (this.byLevelAndId.get(`cityCorporation:${thana.cityCorporationId}`) as
+                | CityCorporationEntity
+                | undefined)
+            : undefined;
+        } else {
+          upazila = nearest.entity;
+        }
         distanceKm = Number(nearest.distanceKm.toFixed(3));
         if (!district) {
-          district = this.byLevelAndId.get(`district:${upazila.districtId}`) as DistrictEntity | undefined;
+          district = this.byLevelAndId.get(`district:${nearest.entity.districtId}`) as
+            | DistrictEntity
+            | undefined;
         }
         if (!division) {
-          division = this.byLevelAndId.get(`division:${upazila.divisionId}`) as DivisionEntity | undefined;
+          division = this.byLevelAndId.get(`division:${nearest.entity.divisionId}`) as
+            | DivisionEntity
+            | undefined;
         }
         if (accuracy === 'none') accuracy = 'centroid';
       }
@@ -780,7 +1056,9 @@ export class BDGeo {
       }
     }
 
-    const path = [division, district, upazila, union].filter(Boolean) as AnyAdminEntity[];
+    const path = [division, district, cityCorporation, upazila, thana, union].filter(
+      Boolean,
+    ) as AnyAdminEntity[];
     const matchedLevel = path.length > 0 ? path[path.length - 1].level : null;
 
     return {
@@ -790,7 +1068,9 @@ export class BDGeo {
       distanceKm,
       division,
       district,
+      cityCorporation,
       upazila,
+      thana,
       union,
       formattedAddress: path.length > 0 ? formatHierarchyAddress(path, lang) : undefined,
     };
@@ -976,7 +1256,9 @@ export class BDGeo {
       counts: {
         divisions: this.divisions.length,
         districts: this.districts.length,
+        cityCorporations: this.cityCorporations.length,
         upazilas: this.upazilas.length,
+        thanas: this.thanas.length,
         unions: this.unions.length,
         villages: this.villages.length,
         mouzas: this.mouzas.length,
@@ -984,6 +1266,7 @@ export class BDGeo {
           division: this.boundariesByLevel.get('division')?.length ?? 0,
           district: this.boundariesByLevel.get('district')?.length ?? 0,
           upazila: this.boundariesByLevel.get('upazila')?.length ?? 0,
+          thana: this.boundariesByLevel.get('thana')?.length ?? 0,
         },
       },
     };

@@ -1,16 +1,19 @@
 {
-  "generatedAt": "2026-11-25T19:44:16.912Z",
+  "generatedAt": "2026-11-27T11:50:24.327Z",
   "counts": {
     "divisions": 8,
     "districts": 64,
+    "cityCorporations": 12,
     "upazilas": 495,
+    "thanas": 116,
     "unions": 4540,
     "villages": 0,
     "mouzas": 0,
     "boundaries": {
       "division": 8,
       "district": 64,
-      "upazila": 544
+      "upazila": 483,
+      "thana": 61
     }
   },
   "sources": [
@@ -27,20 +30,32 @@
       "notes": "BBS geocodes, English and Bangla names, centroids (lat/lon), official portal URLs."
     },
     {
+      "name": "Official Bangladesh City Corporations & Metropolitan Police Jurisdictions (DMP, CMP, KMP, RMP, SMP, BMP, RpMP, GMP)",
+      "url": "https://bangladesh.gov.bd/",
+      "license": "Public Administrative Gazette Data",
+      "levels": [
+        "cityCorporation",
+        "thana"
+      ],
+      "notes": "All 12 City Corporations, 8 Metropolitan Police units, and urban/metropolitan thanas with English and Bangla names."
+    },
+    {
       "name": "geoBoundaries (BGD ADM1-ADM3)",
       "url": "https://www.geoboundaries.org/",
       "license": "CC0 1.0 (ADM1) / CC BY 3.0 IGO (ADM2, ADM3 - BBS / OCHA ROAP)",
       "levels": [
         "division",
         "district",
-        "upazila"
+        "upazila",
+        "thana"
       ],
-      "notes": "Simplified administrative boundary polygons."
+      "notes": "Simplified administrative boundary polygons matched to districts, upazilas, and metropolitan thanas."
     }
   ],
   "limitations": [
     "Village (Gram) and Mouza datasets are not bundled due to lack of a complete, open-licensed national machine-readable dataset; the API and repository interfaces fully support registering/loading them.",
-    "Union-level boundary polygons are not bundled; reverse geocoding resolves down to Upazila/District/Division via polygon containment, and falls back to nearest centroid for Union where applicable.",
+    "Union-level boundary polygons are not bundled; reverse geocoding resolves down to Thana/Upazila/District/Division via polygon containment, and falls back to nearest centroid for Union where applicable.",
+    "Some newer metropolitan police thanas (e.g. DMP 50-thana splits like Hatirjheel, Rupnagar, Bhashantek, Uttara East/West, and GMP/RpMP divisions) resolve via verified centroid fallback where upstream ADM3 boundaries predate those splits.",
     "Altitude/elevation is not provided by source datasets and is therefore omitted rather than fabricated."
   ]
 }

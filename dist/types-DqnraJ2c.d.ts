@@ -2,7 +2,8 @@
  * Core domain models and TypeScript types for @mahfuzar/bd-geo.
  */
 type Language = 'en' | 'bn';
-type AdminLevel = 'division' | 'district' | 'upazila' | 'union' | 'village' | 'mouza';
+type AdminLevel = 'division' | 'district' | 'cityCorporation' | 'upazila' | 'thana' | 'union' | 'village' | 'mouza';
+type MetropolitanCode = 'DMP' | 'CMP' | 'KMP' | 'RMP' | 'SMP' | 'BMP' | 'RpMP' | 'GMP';
 type DistanceUnit = 'km' | 'm' | 'mi';
 /**
  * 2D geographical coordinate (WGS 84).
@@ -77,6 +78,7 @@ interface GeoEntity {
     altitude?: number;
     elevation?: number;
     url?: string;
+    aliases?: string[];
     metadata?: Record<string, unknown>;
 }
 interface DivisionEntity extends GeoEntity {
@@ -87,12 +89,33 @@ interface DistrictEntity extends GeoEntity {
     parentId: string;
     divisionId: string;
 }
+interface CityCorporationEntity extends GeoEntity {
+    level: 'cityCorporation';
+    shortCode: string;
+    parentId: string;
+    districtId: string;
+    divisionId: string;
+    isMetropolitan: boolean;
+    metropolitanCode?: MetropolitanCode;
+    wardsCount?: number;
+    establishedYear?: number;
+}
 interface UpazilaEntity extends GeoEntity {
     level: 'upazila';
     parentId: string;
     districtId: string;
     divisionId: string;
 }
+interface ThanaEntity extends GeoEntity {
+    level: 'thana';
+    parentId: string;
+    districtId: string;
+    divisionId: string;
+    cityCorporationId?: string;
+    metropolitanCode?: MetropolitanCode;
+    isMetropolitan: boolean;
+}
+type SubDistrictEntity = UpazilaEntity | ThanaEntity;
 interface UnionEntity extends GeoEntity {
     level: 'union';
     parentId: string;
@@ -117,7 +140,7 @@ interface MouzaEntity extends GeoEntity {
     districtId: string;
     divisionId: string;
 }
-type AnyAdminEntity = DivisionEntity | DistrictEntity | UpazilaEntity | UnionEntity | VillageEntity | MouzaEntity;
+type AnyAdminEntity = DivisionEntity | DistrictEntity | CityCorporationEntity | UpazilaEntity | ThanaEntity | UnionEntity | VillageEntity | MouzaEntity;
 /**
  * Localized view of an administrative entity when a `language` option is passed.
  */
@@ -137,6 +160,9 @@ type EntityReference = string | number | GeoJSONPoint | Coordinate;
 interface QueryOptions {
     language?: Language;
 }
+interface UpazilaQueryOptions extends QueryOptions {
+    includeThanas?: boolean;
+}
 interface SearchOptions {
     level?: AdminLevel | AdminLevel[];
     parentId?: string;
@@ -152,7 +178,9 @@ interface SearchResult<T extends GeoEntity = AnyAdminEntity> {
 interface HierarchyResult {
     division?: DivisionEntity;
     district?: DistrictEntity;
+    cityCorporation?: CityCorporationEntity;
     upazila?: UpazilaEntity;
+    thana?: ThanaEntity;
     union?: UnionEntity;
     village?: VillageEntity;
     mouza?: MouzaEntity;
@@ -172,7 +200,9 @@ interface ReverseGeocodeResult {
     distanceKm?: number;
     division?: DivisionEntity;
     district?: DistrictEntity;
+    cityCorporation?: CityCorporationEntity;
     upazila?: UpazilaEntity;
+    thana?: ThanaEntity;
     union?: UnionEntity;
     village?: VillageEntity;
     mouza?: MouzaEntity;
@@ -198,7 +228,9 @@ interface GeoDataProvider {
     name: string;
     divisions?: DivisionEntity[];
     districts?: DistrictEntity[];
+    cityCorporations?: CityCorporationEntity[];
     upazilas?: UpazilaEntity[];
+    thanas?: ThanaEntity[];
     unions?: UnionEntity[];
     villages?: VillageEntity[];
     mouzas?: MouzaEntity[];
@@ -208,7 +240,9 @@ interface BDGeoConfig {
     defaultLanguage?: Language;
     divisions?: DivisionEntity[];
     districts?: DistrictEntity[];
+    cityCorporations?: CityCorporationEntity[];
     upazilas?: UpazilaEntity[];
+    thanas?: ThanaEntity[];
     unions?: UnionEntity[];
     villages?: VillageEntity[];
     mouzas?: MouzaEntity[];
@@ -220,7 +254,9 @@ interface DatasetMetadata {
     counts: {
         divisions: number;
         districts: number;
+        cityCorporations: number;
         upazilas: number;
+        thanas: number;
         unions: number;
         villages: number;
         mouzas: number;
@@ -272,4 +308,4 @@ interface UseBangladeshResult {
     getUpazilaById: (id: number) => Upazila | undefined;
 }
 
-export type { AnyAdminEntity as A, BDGeoConfig as B, Coordinate as C, DatasetMetadata as D, EntityReference as E, ForwardGeocodeResult as F, GeoDataProvider as G, HierarchyResult as H, UseDistrictsResult as I, UseDivisionsResult as J, UseUpazilasResult as K, Language as L, MouzaEntity as M, QueryOptions as Q, ReverseGeocodeOptions as R, SearchOptions as S, UnionEntity as U, VillageEntity as V, AdminLevel as a, BoundaryFeature as b, BoundaryFeatureCollection as c, BoundaryProperties as d, BoundingBox as e, Coordinate2D as f, Coordinate3D as g, DistanceSearchResult as h, DistanceUnit as i, District as j, DistrictEntity as k, Division as l, DivisionEntity as m, GeoEntity as n, GeoJSONFeature as o, GeoJSONFeatureCollection as p, GeoJSONGeometry as q, GeoJSONMultiPolygon as r, GeoJSONPoint as s, GeoJSONPolygon as t, LocalizedGeoEntity as u, ReverseGeocodeResult as v, SearchResult as w, Upazila as x, UpazilaEntity as y, UseBangladeshResult as z };
+export type { AnyAdminEntity as A, BDGeoConfig as B, CityCorporationEntity as C, DatasetMetadata as D, EntityReference as E, ForwardGeocodeResult as F, GeoDataProvider as G, HierarchyResult as H, Upazila as I, UpazilaEntity as J, UpazilaQueryOptions as K, Language as L, MetropolitanCode as M, UseBangladeshResult as N, UseDistrictsResult as O, UseDivisionsResult as P, QueryOptions as Q, ReverseGeocodeOptions as R, SearchOptions as S, ThanaEntity as T, UnionEntity as U, UseUpazilasResult as V, VillageEntity as W, AdminLevel as a, BoundaryFeature as b, BoundaryFeatureCollection as c, BoundaryProperties as d, BoundingBox as e, Coordinate as f, Coordinate2D as g, Coordinate3D as h, DistanceSearchResult as i, DistanceUnit as j, District as k, DistrictEntity as l, Division as m, DivisionEntity as n, GeoEntity as o, GeoJSONFeature as p, GeoJSONFeatureCollection as q, GeoJSONGeometry as r, GeoJSONMultiPolygon as s, GeoJSONPoint as t, GeoJSONPolygon as u, LocalizedGeoEntity as v, MouzaEntity as w, ReverseGeocodeResult as x, SearchResult as y, SubDistrictEntity as z };

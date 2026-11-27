@@ -3,10 +3,15 @@ import data from '../data/bd-data.json';
 import { BDGeo } from '../core';
 import type {
   BDGeoConfig,
+  CityCorporationEntity,
   District,
   Division,
+  EntityReference,
+  QueryOptions,
   SearchOptions,
   SearchResult,
+  SubDistrictEntity,
+  ThanaEntity,
   Upazila,
   UseBangladeshResult,
   UseDistrictsResult,
@@ -94,4 +99,44 @@ export function useBDGeo(config?: BDGeoConfig): BDGeo {
 
 export function useGeoSearch(query: string, options?: SearchOptions): SearchResult[] {
   return useMemo(() => sharedGeo.search(query, options), [query, options]);
+}
+
+export function useCityCorporations(
+  districtOrDivisionRef?: EntityReference,
+  options?: QueryOptions,
+): CityCorporationEntity[] {
+  return useMemo(() => {
+    if (!districtOrDivisionRef) return sharedGeo.getCityCorporations(options);
+    const byDistrict = sharedGeo.getCityCorporationsByDistrict(districtOrDivisionRef, options);
+    if (byDistrict.length > 0) return byDistrict;
+    return sharedGeo.getCityCorporationsByDivision(districtOrDivisionRef, options);
+  }, [districtOrDivisionRef, options?.language]);
+}
+
+export function useThanas(
+  districtOrCityCorpRef?: EntityReference,
+  options?: QueryOptions,
+): ThanaEntity[] {
+  return useMemo(() => {
+    if (!districtOrCityCorpRef) return sharedGeo.getThanas(options);
+    const byCityCorp = sharedGeo.getThanasByCityCorporation(districtOrCityCorpRef, options);
+    if (byCityCorp.length > 0) return byCityCorp;
+    const byDistrict = sharedGeo.getThanasByDistrict(districtOrCityCorpRef, options);
+    if (byDistrict.length > 0) return byDistrict;
+    return typeof districtOrCityCorpRef === 'string'
+      ? sharedGeo.getThanasByMetropolitan(districtOrCityCorpRef, options)
+      : [];
+  }, [districtOrCityCorpRef, options?.language]);
+}
+
+export function useSubDistricts(
+  districtRef?: EntityReference,
+  options?: QueryOptions,
+): SubDistrictEntity[] {
+  return useMemo(() => {
+    if (!districtRef) {
+      return [...sharedGeo.getThanas(options), ...sharedGeo.getUpazilas(options)];
+    }
+    return sharedGeo.getSubDistrictsByDistrict(districtRef, options);
+  }, [districtRef, options?.language]);
 }

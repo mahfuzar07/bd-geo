@@ -9,7 +9,9 @@ Comprehensive, bilingual (**English & Bangla**) Bangladesh geographical data, ad
 - **Complete Administrative Data**:
   - **8 Divisions** (with official BBS codes, English & Bangla names, centroids, portal URLs)
   - **64 Districts (Zilas)**
+  - **12 City Corporations** (`DNCC`, `DSCC`, `CCC`, `GCC`, `NCC`, `KCC`, `RCC`, `SCC`, `BCC`, `RpCC`, `COCC`, `MCC`)
   - **495 Upazilas (Sub-districts)**
+  - **116 Metropolitan & City Corporation Thanas** across all **8 Metropolitan Police jurisdictions** (`DMP`, `CMP`, `KMP`, `RMP`, `SMP`, `BMP`, `RpMP`, `GMP`) and non-MP City Corporations (`NCC`, `COCC`, `MCC`)
   - **4,540 Unions** (optional subpath `@mahfuzar/bd-geo/unions` to keep core bundle small)
   - **Extensible Village (Gram) & Mouza Support** (`registerVillages`, `registerMouzas`, `registerProvider`)
 - **Offline Geospatial & GeoJSON Toolkit**:
@@ -52,6 +54,13 @@ const divisionsBn = geo.getDivisions({ language: 'bn' });
 // Hierarchy queries (accepts slug ID, BBS code, English name, or Bangla name)
 const dhakaDistricts = geo.getDistrictsByDivision('dhaka');
 const dhakaUpazilas = geo.getUpazilasByDistrict('ঢাকা');
+const dhakaAllSubDistricts = geo.getUpazilasByDistrict('dhaka', { includeThanas: true });
+
+// City Corporations & Metropolitan Thanas
+const dhakaCityCorps = geo.getCityCorporationsByDistrict('dhaka'); // DNCC, DSCC
+const dnccThanas = geo.getThanasByCityCorporation('DNCC'); // 26 thanas
+const dmpThanas = geo.getThanasByMetropolitan('DMP'); // all 50 DMP thanas
+const cmpThanas = geo.getThanasByMetropolitan('CMP'); // all 16 CMP thanas
 
 // Bilingual search
 const savarResults = geo.search('সাভার');
@@ -121,7 +130,10 @@ const km = haversineDistance(
 import {
   useDivisions,
   useDistricts,
+  useCityCorporations,
   useUpazilas,
+  useThanas,
+  useSubDistricts,
   useBangladesh,
   useBDGeo,
   useGeoSearch,

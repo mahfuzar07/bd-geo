@@ -1,4 +1,4 @@
-import { B as BDGeoConfig, U as UnionEntity, V as VillageEntity, M as MouzaEntity, c as BoundaryFeatureCollection, G as GeoDataProvider, E as EntityReference, a as AdminLevel, A as AnyAdminEntity, Q as QueryOptions, m as DivisionEntity, k as DistrictEntity, y as UpazilaEntity, H as HierarchyResult, S as SearchOptions, w as SearchResult, C as Coordinate, R as ReverseGeocodeOptions, v as ReverseGeocodeResult, F as ForwardGeocodeResult, h as DistanceSearchResult, i as DistanceUnit, p as GeoJSONFeatureCollection, s as GeoJSONPoint, D as DatasetMetadata } from './types-CzDqf3WQ.js';
+import { B as BDGeoConfig, U as UnionEntity, W as VillageEntity, w as MouzaEntity, c as BoundaryFeatureCollection, G as GeoDataProvider, E as EntityReference, a as AdminLevel, A as AnyAdminEntity, Q as QueryOptions, n as DivisionEntity, l as DistrictEntity, C as CityCorporationEntity, J as UpazilaEntity, z as SubDistrictEntity, T as ThanaEntity, M as MetropolitanCode, H as HierarchyResult, S as SearchOptions, y as SearchResult, f as Coordinate, R as ReverseGeocodeOptions, x as ReverseGeocodeResult, F as ForwardGeocodeResult, i as DistanceSearchResult, j as DistanceUnit, q as GeoJSONFeatureCollection, t as GeoJSONPoint, D as DatasetMetadata } from './types-DqnraJ2c.mjs';
 
 /**
  * Core Bangladesh Geographical Data & Geospatial Engine.
@@ -10,7 +10,9 @@ declare class BDGeo {
     private readonly defaultLanguage;
     private divisions;
     private districts;
+    private cityCorporations;
     private upazilas;
+    private thanas;
     private unions;
     private villages;
     private mouzas;
@@ -20,7 +22,13 @@ declare class BDGeo {
     private byLevelAndNameEn;
     private byLevelAndNameBn;
     private districtsByDivision;
+    private cityCorporationsByDivision;
+    private cityCorporationsByDistrict;
+    private cityCorporationsByShortCode;
     private upazilasByDistrict;
+    private thanasByDistrict;
+    private thanasByCityCorporation;
+    private thanasByMetropolitan;
     private unionsByUpazila;
     private villagesByUnion;
     private mouzasByUnion;
@@ -63,9 +71,24 @@ declare class BDGeo {
     getDistricts(options?: QueryOptions): DistrictEntity[];
     getDistrict(ref: EntityReference): DistrictEntity | undefined;
     getDistrictsByDivision(divisionRef: EntityReference, options?: QueryOptions): DistrictEntity[];
+    getCityCorporations(options?: QueryOptions): CityCorporationEntity[];
+    getCityCorporation(ref: EntityReference): CityCorporationEntity | undefined;
+    getCityCorporationsByDivision(divisionRef: EntityReference, options?: QueryOptions): CityCorporationEntity[];
+    getCityCorporationsByDistrict(districtRef: EntityReference, options?: QueryOptions): CityCorporationEntity[];
     getUpazilas(options?: QueryOptions): UpazilaEntity[];
     getUpazila(ref: EntityReference): UpazilaEntity | undefined;
-    getUpazilasByDistrict(districtRef: EntityReference, options?: QueryOptions): UpazilaEntity[];
+    getUpazilasByDistrict(districtRef: EntityReference, options?: QueryOptions & {
+        includeThanas?: false;
+    }): UpazilaEntity[];
+    getUpazilasByDistrict(districtRef: EntityReference, options: QueryOptions & {
+        includeThanas: true;
+    }): SubDistrictEntity[];
+    getThanas(options?: QueryOptions): ThanaEntity[];
+    getThana(ref: EntityReference): ThanaEntity | undefined;
+    getThanasByDistrict(districtRef: EntityReference, options?: QueryOptions): ThanaEntity[];
+    getThanasByCityCorporation(cityCorpRef: EntityReference, options?: QueryOptions): ThanaEntity[];
+    getThanasByMetropolitan(metroCode: MetropolitanCode | string, options?: QueryOptions): ThanaEntity[];
+    getSubDistrictsByDistrict(districtRef: EntityReference, options?: QueryOptions): SubDistrictEntity[];
     getUnions(options?: QueryOptions): UnionEntity[];
     getUnion(ref: EntityReference): UnionEntity | undefined;
     getUnionsByUpazila(upazilaRef: EntityReference, options?: QueryOptions): UnionEntity[];

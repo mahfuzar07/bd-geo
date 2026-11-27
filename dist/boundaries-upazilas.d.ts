@@ -1,4 +1,4 @@
-import { c as BoundaryFeatureCollection } from './types-CzDqf3WQ.js';
+import { c as BoundaryFeatureCollection } from './types-DqnraJ2c.js';
 
 declare const upazilaBoundaries: BoundaryFeatureCollection;
 

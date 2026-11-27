@@ -1,6 +1,6 @@
 'use strict';
 
-var chunkVQFERTH6_js = require('./chunk-VQFERTH6.js');
+var chunkGSPHLUZF_js = require('./chunk-GSPHLUZF.js');
 require('./chunk-G2NP3Y3J.js');
 
 // src/data/unions.json
@@ -10,7 +10,7 @@ var unions_default = [{ id: "debidwar-subil", legacyId: 1, code: "BD20194095", n
 var unions = unions_default;
 function createBDGeoWithUnions(config = {}) {
   var _a;
-  return new chunkVQFERTH6_js.BDGeo({
+  return new chunkGSPHLUZF_js.BDGeo({
     ...config,
     unions: (_a = config.unions) != null ? _a : unions
   });

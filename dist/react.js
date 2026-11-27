@@ -1,6 +1,6 @@
 'use strict';
 
-var chunkVQFERTH6_js = require('./chunk-VQFERTH6.js');
+var chunkGSPHLUZF_js = require('./chunk-GSPHLUZF.js');
 require('./chunk-G2NP3Y3J.js');
 var react = require('react');
 
@@ -1025,19 +1025,48 @@ function useBangladesh() {
     getUpazilaById
   };
 }
-var sharedGeo = new chunkVQFERTH6_js.BDGeo();
+var sharedGeo = new chunkGSPHLUZF_js.BDGeo();
 function useBDGeo(config) {
-  return react.useMemo(() => config ? new chunkVQFERTH6_js.BDGeo(config) : sharedGeo, [config]);
+  return react.useMemo(() => config ? new chunkGSPHLUZF_js.BDGeo(config) : sharedGeo, [config]);
 }
 function useGeoSearch(query, options) {
   return react.useMemo(() => sharedGeo.search(query, options), [query, options]);
 }
+function useCityCorporations(districtOrDivisionRef, options) {
+  return react.useMemo(() => {
+    if (!districtOrDivisionRef) return sharedGeo.getCityCorporations(options);
+    const byDistrict = sharedGeo.getCityCorporationsByDistrict(districtOrDivisionRef, options);
+    if (byDistrict.length > 0) return byDistrict;
+    return sharedGeo.getCityCorporationsByDivision(districtOrDivisionRef, options);
+  }, [districtOrDivisionRef, options == null ? void 0 : options.language]);
+}
+function useThanas(districtOrCityCorpRef, options) {
+  return react.useMemo(() => {
+    if (!districtOrCityCorpRef) return sharedGeo.getThanas(options);
+    const byCityCorp = sharedGeo.getThanasByCityCorporation(districtOrCityCorpRef, options);
+    if (byCityCorp.length > 0) return byCityCorp;
+    const byDistrict = sharedGeo.getThanasByDistrict(districtOrCityCorpRef, options);
+    if (byDistrict.length > 0) return byDistrict;
+    return typeof districtOrCityCorpRef === "string" ? sharedGeo.getThanasByMetropolitan(districtOrCityCorpRef, options) : [];
+  }, [districtOrCityCorpRef, options == null ? void 0 : options.language]);
+}
+function useSubDistricts(districtRef, options) {
+  return react.useMemo(() => {
+    if (!districtRef) {
+      return [...sharedGeo.getThanas(options), ...sharedGeo.getUpazilas(options)];
+    }
+    return sharedGeo.getSubDistrictsByDistrict(districtRef, options);
+  }, [districtRef, options == null ? void 0 : options.language]);
+}
 
 exports.useBDGeo = useBDGeo;
 exports.useBangladesh = useBangladesh;
+exports.useCityCorporations = useCityCorporations;
 exports.useDistricts = useDistricts;
 exports.useDivisions = useDivisions;
 exports.useGeoSearch = useGeoSearch;
+exports.useSubDistricts = useSubDistricts;
+exports.useThanas = useThanas;
 exports.useUpazilas = useUpazilas;
 //# sourceMappingURL=react.js.map
 //# sourceMappingURL=react.js.map

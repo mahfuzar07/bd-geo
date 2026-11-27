@@ -9,6 +9,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CITY_CORPORATIONS, THANAS } from './urban-data.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -105,7 +106,7 @@ function computeBBox(geometry) {
   ];
 }
 
-// Map common spelling variants between geoBoundaries (BBS/OCHA) and nuhil/bangladesh-geocode
+// Map common spelling variants between geoBoundaries (BBS/OCHA), urban thanas, and nuhil/bangladesh-geocode
 const NAME_ALIASES = new Map([
   ['barisal', 'barishal'],
   ['chittagong', 'chattogram'],
@@ -119,32 +120,139 @@ const NAME_ALIASES = new Map([
   ['chapai nawabganj', 'chapainababganj'],
   ['nawabganj', 'chapainababganj'],
   ['maulvibazar', 'moulvibazar'],
+  ['maulvi bazar', 'moulvibazar'],
   ['netrakona', 'netrokona'],
-  ['coxs bazar', 'coxs-bazar'],
-  ['cox s bazar', 'coxs-bazar'],
+  ['netrakona sadar', 'netrokona sadar'],
+  ['netrokona sadar', 'netrakona sadar'],
+  ['coxs bazar', 'coxsbazar'],
+  ['cox s bazar', 'coxsbazar'],
   ['jhalokati', 'jhalokathi'],
   ['khagrachhari', 'khagrachari'],
-  ['rangamati', 'rangamati'],
-  ['bandarban', 'bandarban'],
-  ['narayanganj', 'narayanganj'],
-  ['narsingdi', 'narsingdi'],
-  ['shariatpur', 'shariatpur'],
-  ['kishoreganj', 'kishoreganj'],
-  ['sirajganj', 'sirajganj'],
-  ['gaibandha', 'gaibandha'],
-  ['thakurgaon', 'thakurgaon'],
-  ['panchagarh', 'panchagarh'],
-  ['lalmonirhat', 'lalmonirhat'],
-  ['nilphamari', 'nilphamari'],
-  ['kurigram', 'kurigram'],
-  ['habiganj', 'habiganj'],
-  ['sunamganj', 'sunamganj'],
-  ['moulvibazar', 'moulvibazar'],
+  ['anowara', 'anwara'],
+  ['assasuni', 'ashashuni'],
+  ['atwari', 'atowari'],
+  ['bagher para', 'bagharpara'],
+  ['baghai chhari', 'baghaichhari'],
+  ['baghmara', 'bagmara'],
+  ['banari para', 'banaripara'],
+  ['barisal sadar kotwali', 'barishal sadar kotwali'],
+  ['barlekha', 'baralekha'],
+  ['beani bazar', 'beanibazar'],
+  ['belai chhari', 'belaichhari'],
+  ['bhuapur', 'bhuanpur'],
+  ['biral', 'birol'],
+  ['bishwambarpur', 'bishwambharpur'],
+  ['bogra sadar', 'bogura sadar'],
+  ['burhanuddin', 'borhanuddin'],
+  ['char rajibpur', 'rajibpur'],
+  ['chauhali', 'chouhali'],
+  ['comilla adarsha sadar', 'adarsha sadar'],
+  ['comilla sadar dakshin', 'sadar dakkhin'],
+  ['dakshin sunamganj', 'shantiganj'],
+  ['dakshin surma', 'dakkhin surma'],
+  ['dharampasha', 'dharmapasha'],
+  ['dhupchanchia', 'dupchachia'],
+  ['gaffargaon', 'gafargaon'],
+  ['gauripur', 'gouripur'],
+  ['goalandaghat', 'goalanda'],
+  ['golabganj', 'golapganj'],
+  ['harinakunda', 'harinakundu'],
+  ['hizla', 'hijla'],
+  ['jaintiapur', 'jaintapur'],
+  ['jhalokati sadar', 'jhalokathi sadar'],
+  ['jurai chhari', 'jurachhari'],
+  ['kawkhali betbunia', 'kawkhali'],
+  ['kotali para', 'kotalipara'],
+  ['lakshmichhari', 'lakkhichhari'],
+  ['lohajang', 'louhajang'],
+  ['manpura', 'monpura'],
+  ['matlab dakshin', 'matlab dakkhin'],
+  ['maulvi bazar sadar', 'moulvibazar sadar'],
+  ['mirsharai', 'mirsarai'],
+  ['mitha pukur', 'mithapukur'],
+  ['morrelganj', 'morelganj'],
+  ['naikhongchhari', 'naikkhongchhari'],
+  ['nalchity', 'nalchhity'],
+  ['nawabganj sadar', 'chapainawabganj sadar'],
+  ['nesarabad swarupkati', 'nesarabad swarupkathi'],
+  ['noakhali sadar sudharam', 'noakhali sadar'],
+  ['parshuram', 'parashuram'],
+  ['phulpur', 'fulpur'],
+  ['ranisankail', 'ranishankail'],
+  ['raumari', 'roumari'],
+  ['royganj', 'rayganj'],
+  ['roypur', 'raipur'],
+  ['roypura', 'raipura'],
+  ['saghatta', 'saghata'],
+  ['sarankhola', 'sharankhola'],
+  ['senbagh', 'senbag'],
+  ['serajdikhan', 'sirajdikhan'],
+  ['shibalaya', 'shibalay'],
+  ['sonatola', 'sonatala'],
+  ['sulla', 'shalla'],
+  ['ullah para', 'ullapara'],
+  ['wazirpur', 'ujirpur'],
+  ['zanjira', 'zajira'],
+  ['zianagar', 'indurkani'],
 ]);
 
 function canonicalMatchKey(name) {
-  const base = slugify(name).replace(/-/g, ' ');
-  return slugify(NAME_ALIASES.get(base) || base);
+  const spaced = slugify(name).replace(/-/g, ' ').trim();
+  const aliased = NAME_ALIASES.get(spaced) || spaced;
+  return aliased.replace(/[^a-z0-9]/g, '');
+}
+
+function isPointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const intersect = yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function isPointInGeometry(lon, lat, geometry, bbox) {
+  if (bbox && (lon < bbox[0] || lon > bbox[2] || lat < bbox[1] || lat > bbox[3])) {
+    return false;
+  }
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  for (const rings of polygons) {
+    if (!rings || rings.length === 0) continue;
+    if (!isPointInRing(lon, lat, rings[0])) continue;
+    let inHole = false;
+    for (let i = 1; i < rings.length; i++) {
+      if (isPointInRing(lon, lat, rings[i])) {
+        inHole = true;
+        break;
+      }
+    }
+    if (!inHole) return true;
+  }
+  return false;
+}
+
+function getFeatureSamplePoints(geometry, bbox) {
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  const ring = polygons[0]?.[0] ?? [];
+  const points = [];
+  if (ring.length > 0) {
+    let sumLon = 0;
+    let sumLat = 0;
+    for (const pt of ring) {
+      sumLon += pt[0];
+      sumLat += pt[1];
+    }
+    points.push([sumLon / ring.length, sumLat / ring.length]);
+    points.push([ring[0][0], ring[0][1]]);
+  }
+  if (bbox) {
+    points.push([(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2]);
+  }
+  return points;
 }
 
 async function main() {
@@ -268,6 +376,52 @@ async function main() {
     };
   });
 
+  // 4.5 City Corporations & Metropolitan/Urban Thanas
+  const divIds = new Set(divisions.map((d) => d.id));
+  const distIds = new Set(districts.map((d) => d.id));
+
+  const usedCityCorpIds = new Set();
+  const cityCorporations = CITY_CORPORATIONS.map((cc) => {
+    if (!divIds.has(cc.divisionId) || !distIds.has(cc.districtId)) {
+      throw new Error(`Invalid division/district on cityCorporation ${cc.id}`);
+    }
+    if (usedCityCorpIds.has(cc.id)) {
+      throw new Error(`Duplicate cityCorporation ID: ${cc.id}`);
+    }
+    usedCityCorpIds.add(cc.id);
+    if (!isValidBdCoord(cc.latitude, cc.longitude)) {
+      throw new Error(`Invalid coordinates on cityCorporation ${cc.id}`);
+    }
+    return {
+      ...cc,
+      name: cc.name.trim(),
+      bnName: normalizeBangla(cc.bnName),
+    };
+  });
+
+  const cityCorpIds = new Set(cityCorporations.map((c) => c.id));
+  const usedThanaIds = new Set();
+  const thanas = THANAS.map((t) => {
+    if (!divIds.has(t.divisionId) || !distIds.has(t.districtId)) {
+      throw new Error(`Invalid division/district on thana ${t.id}`);
+    }
+    if (t.cityCorporationId && !cityCorpIds.has(t.cityCorporationId)) {
+      throw new Error(`Invalid cityCorporationId on thana ${t.id}`);
+    }
+    if (usedThanaIds.has(t.id)) {
+      throw new Error(`Duplicate thana ID: ${t.id}`);
+    }
+    usedThanaIds.add(t.id);
+    if (!isValidBdCoord(t.latitude, t.longitude)) {
+      throw new Error(`Invalid coordinates on thana ${t.id}`);
+    }
+    return {
+      ...t,
+      name: t.name.trim(),
+      bnName: normalizeBangla(t.bnName),
+    };
+  });
+
   // 5. Boundaries (geoBoundaries ADM1, ADM2, ADM3)
   console.log('Fetching geoBoundaries metadata & GeoJSON...');
   const [adm1Meta, adm2Meta, adm3Meta] = await Promise.all([
@@ -284,23 +438,59 @@ async function main() {
 
   const divByMatchKey = new Map(divisions.map((d) => [canonicalMatchKey(d.name), d]));
   const distByMatchKey = new Map(districts.map((d) => [canonicalMatchKey(d.name), d]));
-  const upaByMatchKey = new Map();
-  for (const u of upazilas) {
-    const key = canonicalMatchKey(u.name);
-    if (!upaByMatchKey.has(key)) upaByMatchKey.set(key, []);
-    upaByMatchKey.get(key).push(u);
+
+  const adm3EntitiesByDistrict = new Map();
+  const adm3EntitiesByKey = new Map();
+
+  function registerAdm3Candidate(entity) {
+    const names = [entity.name, ...(entity.aliases ?? [])];
+    const distBucket = adm3EntitiesByDistrict.get(entity.districtId) ?? new Map();
+    for (const rawName of names) {
+      const key = canonicalMatchKey(rawName);
+      if (!key) continue;
+      if (!distBucket.has(key)) distBucket.set(key, []);
+      const existingDist = distBucket.get(key);
+      if (!existingDist.includes(entity)) existingDist.push(entity);
+
+      if (!adm3EntitiesByKey.has(key)) adm3EntitiesByKey.set(key, []);
+      const existingGlobal = adm3EntitiesByKey.get(key);
+      if (!existingGlobal.includes(entity)) existingGlobal.push(entity);
+    }
+    adm3EntitiesByDistrict.set(entity.districtId, distBucket);
   }
 
-  function processBoundaries(geo, level, lookupFn) {
+  for (const t of thanas) registerAdm3Candidate(t);
+  for (const u of upazilas) registerAdm3Candidate(u);
+
+  function pickClosestEntity(entities, sampleLon, sampleLat) {
+    if (!entities || entities.length === 0) return undefined;
+    if (entities.length === 1) return entities[0];
+    let best = entities[0];
+    let bestDist = Infinity;
+    for (const candidate of entities) {
+      if (candidate.latitude === undefined || candidate.longitude === undefined) continue;
+      const dLat = candidate.latitude - sampleLat;
+      const dLon = candidate.longitude - sampleLon;
+      const d = dLat * dLat + dLon * dLon;
+      if (d < bestDist) {
+        bestDist = d;
+        best = candidate;
+      }
+    }
+    return best;
+  }
+
+  function processBoundaries(geo, defaultLevel, lookupFn) {
     let matched = 0;
     const features = geo.features.map((f) => {
       const shapeName = f.properties?.shapeName || '';
-      const entity = lookupFn(shapeName);
-      if (entity) matched++;
       const geometry = {
         type: f.geometry.type,
         coordinates: roundCoords(f.geometry.coordinates, 4),
       };
+      const bbox = computeBBox(geometry);
+      const entity = lookupFn(shapeName, geometry, bbox);
+      if (entity) matched++;
       return {
         type: 'Feature',
         properties: {
@@ -308,16 +498,16 @@ async function main() {
           code: entity?.code,
           name: entity?.name || shapeName,
           bnName: entity?.bnName,
-          level,
+          level: entity?.level || defaultLevel,
           parentId: entity?.parentId,
           shapeName,
           shapeISO: f.properties?.shapeISO || undefined,
-          bbox: computeBBox(geometry),
+          bbox,
         },
         geometry,
       };
     });
-    console.log(`Boundaries ${level}: ${features.length} features (${matched} matched to entities)`);
+    console.log(`Boundaries ${defaultLevel}: ${features.length} features (${matched} matched to entities)`);
     return { type: 'FeatureCollection', features };
   }
 
@@ -327,9 +517,39 @@ async function main() {
   const adm2Boundaries = processBoundaries(adm2Geo, 'district', (name) =>
     distByMatchKey.get(canonicalMatchKey(name)),
   );
-  const adm3Boundaries = processBoundaries(adm3Geo, 'upazila', (name) => {
-    const list = upaByMatchKey.get(canonicalMatchKey(name));
-    return list && list.length === 1 ? list[0] : list?.[0];
+  const adm3Boundaries = processBoundaries(adm3Geo, 'upazila', (name, geometry, bbox) => {
+    const key = canonicalMatchKey(name);
+    const samples = getFeatureSamplePoints(geometry, bbox);
+    const [sampleLon, sampleLat] = samples[0] ?? [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2];
+
+    for (const [lon, lat] of samples) {
+      const distFeature = adm2Boundaries.features.find((df) =>
+        isPointInGeometry(lon, lat, df.geometry, df.properties.bbox),
+      );
+      const distId = distFeature?.properties.id;
+      if (!distId) continue;
+      const hitInDist = adm3EntitiesByDistrict.get(distId)?.get(key);
+      if (hitInDist && hitInDist.length > 0) {
+        return pickClosestEntity(hitInDist, lon, lat);
+      }
+      if (distId === 'jashore' && key === 'kotwali') {
+        const jashoreSadar = adm3EntitiesByDistrict.get('jashore')?.get('jashoresadar');
+        if (jashoreSadar?.[0]) return jashoreSadar[0];
+      }
+    }
+
+    const globalHits = adm3EntitiesByKey.get(key);
+    if (!globalHits || globalHits.length === 0) return undefined;
+    const closest = pickClosestEntity(globalHits, sampleLon, sampleLat);
+    if (
+      closest &&
+      closest.latitude !== undefined &&
+      closest.longitude !== undefined &&
+      Math.hypot(closest.latitude - sampleLat, closest.longitude - sampleLon) <= 0.6
+    ) {
+      return closest;
+    }
+    return globalHits.length === 1 ? globalHits[0] : undefined;
   });
 
   const metadata = {
@@ -337,14 +557,17 @@ async function main() {
     counts: {
       divisions: divisions.length,
       districts: districts.length,
+      cityCorporations: cityCorporations.length,
       upazilas: upazilas.length,
+      thanas: thanas.length,
       unions: unions.length,
       villages: 0,
       mouzas: 0,
       boundaries: {
         division: adm1Boundaries.features.length,
         district: adm2Boundaries.features.length,
-        upazila: adm3Boundaries.features.length,
+        upazila: adm3Boundaries.features.filter((f) => f.properties.level === 'upazila').length,
+        thana: adm3Boundaries.features.filter((f) => f.properties.level === 'thana').length,
       },
     },
     sources: [
@@ -356,16 +579,24 @@ async function main() {
         notes: 'BBS geocodes, English and Bangla names, centroids (lat/lon), official portal URLs.',
       },
       {
+        name: 'Official Bangladesh City Corporations & Metropolitan Police Jurisdictions (DMP, CMP, KMP, RMP, SMP, BMP, RpMP, GMP)',
+        url: 'https://bangladesh.gov.bd/',
+        license: 'Public Administrative Gazette Data',
+        levels: ['cityCorporation', 'thana'],
+        notes: 'All 12 City Corporations, 8 Metropolitan Police units, and urban/metropolitan thanas with English and Bangla names.',
+      },
+      {
         name: 'geoBoundaries (BGD ADM1-ADM3)',
         url: 'https://www.geoboundaries.org/',
         license: 'CC0 1.0 (ADM1) / CC BY 3.0 IGO (ADM2, ADM3 - BBS / OCHA ROAP)',
-        levels: ['division', 'district', 'upazila'],
-        notes: 'Simplified administrative boundary polygons.',
+        levels: ['division', 'district', 'upazila', 'thana'],
+        notes: 'Simplified administrative boundary polygons matched to districts, upazilas, and metropolitan thanas.',
       },
     ],
     limitations: [
       'Village (Gram) and Mouza datasets are not bundled due to lack of a complete, open-licensed national machine-readable dataset; the API and repository interfaces fully support registering/loading them.',
-      'Union-level boundary polygons are not bundled; reverse geocoding resolves down to Upazila/District/Division via polygon containment, and falls back to nearest centroid for Union where applicable.',
+      'Union-level boundary polygons are not bundled; reverse geocoding resolves down to Thana/Upazila/District/Division via polygon containment, and falls back to nearest centroid for Union where applicable.',
+      'Some newer metropolitan police thanas (e.g. DMP 50-thana splits like Hatirjheel, Rupnagar, Bhashantek, Uttara East/West, and GMP/RpMP divisions) resolve via verified centroid fallback where upstream ADM3 boundaries predate those splits.',
       'Altitude/elevation is not provided by source datasets and is therefore omitted rather than fabricated.',
     ],
   };
@@ -373,7 +604,9 @@ async function main() {
   await Promise.all([
     fs.writeFile(path.join(DATA_DIR, 'divisions.json'), JSON.stringify(divisions, null, 2)),
     fs.writeFile(path.join(DATA_DIR, 'districts.json'), JSON.stringify(districts, null, 2)),
+    fs.writeFile(path.join(DATA_DIR, 'city-corporations.json'), JSON.stringify(cityCorporations, null, 2)),
     fs.writeFile(path.join(DATA_DIR, 'upazilas.json'), JSON.stringify(upazilas, null, 2)),
+    fs.writeFile(path.join(DATA_DIR, 'thanas.json'), JSON.stringify(thanas, null, 2)),
     fs.writeFile(path.join(DATA_DIR, 'unions.json'), JSON.stringify(unions)),
     fs.writeFile(path.join(DATA_DIR, 'boundaries-adm1.json'), JSON.stringify(adm1Boundaries)),
     fs.writeFile(path.join(DATA_DIR, 'boundaries-adm2.json'), JSON.stringify(adm2Boundaries)),

@@ -1,5 +1,5 @@
-import { B as BDGeo } from './bd-geo-Ci3UzF_j.js';
-import { B as BDGeoConfig, U as UnionEntity } from './types-CzDqf3WQ.js';
+import { B as BDGeo } from './bd-geo-uYYVfOxF.js';
+import { B as BDGeoConfig, U as UnionEntity } from './types-DqnraJ2c.js';
 
 declare const unions: UnionEntity[];
 /**

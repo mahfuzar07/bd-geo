@@ -1,4 +1,4 @@
-import { boundaries_adm1_default, BDGeo } from './chunk-442CN3AR.mjs';
+import { boundaries_adm1_default, BDGeo } from './chunk-EKTU7UAW.mjs';
 import './chunk-CF5LHRTD.mjs';
 
 // src/data/boundaries-adm2.json

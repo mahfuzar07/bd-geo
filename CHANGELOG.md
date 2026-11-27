@@ -2,6 +2,19 @@
 
 All notable changes to `@mahfuzar/bd-geo` will be documented in this file.
 
+## [2.1.0] - 2026-11-27
+
+### Added
+- **All 12 Bangladesh City Corporations**: `DNCC`, `DSCC`, `CCC`, `GCC`, `NCC`, `KCC`, `RCC`, `SCC`, `BCC`, `RpCC`, `COCC`, `MCC` with bilingual names, short codes, ward counts, establishment years, metropolitan police codes, and coordinates.
+- **116 Metropolitan & City Corporation Thanas** across all **8 Metropolitan Police jurisdictions** (`DMP` 50, `CMP` 16, `KMP` 8, `RMP` 12, `SMP` 6, `BMP` 4, `RpMP` 6, `GMP` 8) and non-metropolitan City Corporations (`NCC` 3, `COCC` 2, `MCC` 1) with English/Bangla names, coordinates, and spelling aliases.
+- **New Query APIs on `BDGeo`**:
+  - `getCityCorporations`, `getCityCorporation`, `getCityCorporationsByDivision`, `getCityCorporationsByDistrict`
+  - `getThanas`, `getThana`, `getThanasByDistrict`, `getThanasByCityCorporation`, `getThanasByMetropolitan`
+  - `getSubDistrictsByDistrict` and `{ includeThanas: true }` option on `getUpazilasByDistrict`
+- **New React Hooks** (`@mahfuzar/bd-geo/react`): `useCityCorporations`, `useThanas`, `useSubDistricts`.
+- **District-Aware ADM3 Polygon Matching**: Upgraded `fetch-and-build.mjs` with point-in-polygon district containment so metropolitan thana boundaries (`Gulshan`, `Mirpur`, `Dhanmondi`, `Panchlaish`, `Sonadanga`, `Boalia`, etc.) match their proper `thana` entities without colliding with rural upazilas of the same name.
+- **Bilingual Address & Search Enhancements**: `resolveEntity`, `getHierarchy`, `getAddress`, `search`, and `reverseGeocode` now include `cityCorporation` and `thana` levels plus alias matching (`DNCC`, `Uttara`, `Vatara`, `Bashundhara R/A`, etc.).
+
 ## [2.0.0] - 2026-11-26
 
 ### Added
